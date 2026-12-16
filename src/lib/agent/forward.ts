@@ -12,7 +12,7 @@ import type { PlanStep } from "@/lib/research/package";
 
 /** An open closer that waits for the visitor instead of offering a next move. */
 const PASSIVE =
-  /\b(?:what (?:else )?would you like(?: to (?:dive into|explore|look at|know|see|do))?|where should we start|what should we (?:look at|start with|dive into)|what can i help you|anything else i can help|let me know if)\b/i;
+  /\b(?:what (?:else )?would you like(?: to (?:dive into|explore|look at|know|see|do))?|where should we start|what should we (?:look at|start with|dive into)|what can i help you|anything else i can help|let me know if|would you like|feel free to ask|any other questions)\b/i;
 
 type Step = Pick<PlanStep, "title" | "goal">;
 

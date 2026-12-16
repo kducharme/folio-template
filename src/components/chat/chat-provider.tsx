@@ -240,23 +240,28 @@ export function ChatProvider({
      can tap a next move. Only the latest turn keeps those chips. */
   useEffect(() => {
     if (busy || plan.steps.length === 0) return;
-    const last = messages.at(-1);
-    if (!last || last.role !== "assistant") return;
-    let visitorText = "";
-    for (let i = messages.length - 2; i >= 0; i--) {
-      const earlier = messages[i];
-      if (earlier?.role !== "user") continue;
-      visitorText = earlier.parts
-        .filter((part): part is { type: "text"; text: string } => part.type === "text")
-        .map((part) => part.text)
-        .join(" ");
-      break;
-    }
-    if (visitorText === "[[welcome]]") visitorText = "";
     const found = plan.steps.findIndex((step) => step.id === plan.currentStep?.id);
-    const steered = steerMessage(last, plan.steps, found < 0 ? 0 : found, visitorText);
-    if (steered === last) return;
-    setMessages((current) => current.map((m) => (m.id === last.id ? steered : m)));
+    const index = found < 0 ? 0 : found;
+    let changed = false;
+    const next = messages.map((message, at) => {
+      if (message.role !== "assistant") return message;
+      let visitorText = "";
+      for (let i = at - 1; i >= 0; i--) {
+        const earlier = messages[i];
+        if (earlier?.role !== "user") continue;
+        visitorText = earlier.parts
+          .filter((part): part is { type: "text"; text: string } => part.type === "text")
+          .map((part) => part.text)
+          .join(" ");
+        break;
+      }
+      if (visitorText === "[[welcome]]") visitorText = "";
+      const steered = steerMessage(message, plan.steps, index, visitorText);
+      if (steered !== message) changed = true;
+      return steered;
+    });
+    if (!changed) return;
+    setMessages(next);
   }, [busy, messages, plan, setMessages]);
 
   const [panel, setPanel] = useState<PanelContent | null>(null);

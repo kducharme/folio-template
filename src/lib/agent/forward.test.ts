@@ -32,6 +32,12 @@ describe("steerClosing", () => {
     assert.doesNotMatch(next, /what would you like/i);
   });
 
+  it("replaces a menu of options with one next move", () => {
+    const next = steerClosing("Would you like the outcomes, or perhaps another project?", steps[1]!);
+    assert.match(next, /^Want to see how Tasks with human review works\?/);
+    assert.doesNotMatch(next, /would you like/i);
+  });
+
   it("keeps a closer that already offers a next move", () => {
     const text = "You asked about trust. Want to see how Northstar's citations work? It maps to AI Assist on board books.";
     assert.equal(steerClosing(text, steps[0]!), text);
