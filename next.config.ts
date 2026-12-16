@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+import { ensureSessionSecret } from "./scripts/ensure-build-secrets";
+
+ensureSessionSecret();
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   turbopack: { root: import.meta.dirname },

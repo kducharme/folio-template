@@ -31,7 +31,8 @@ Run `npm run verify` and `npm run verify -- --production` (for deploy-shaped con
 
 | Symptom | Fix |
 |---------|-----|
-| Chat errors in production | `ANTHROPIC_API_KEY`, billing, model `AGENT_MODEL` |
+| Chat says a card is needed | Vercel → AI Gateway → add a card. Do not buy credits. Or set `GEMINI_API_KEY` (no card; free tier may train on prompts). |
+| Chat errors in production | Which key won (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `AI_GATEWAY_API_KEY`, or Gateway OIDC). `MODEL` must match that provider. |
 | Empty or generic answers | Check `content/knowledge/` and project files; remove blocking `TODO:` |
 | Rate limits | Adjust `CHAT_LIMIT_*` env vars in `.env.example` |
 

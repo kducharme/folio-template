@@ -18,7 +18,7 @@ export function PlanPanel({ progress }: { progress: PlanProgress }) {
   const totalCount = steps.length;
 
   return (
-    <div className="bg-background border-border sticky top-0 z-10 flex w-full flex-col border-b shadow-sm md:static md:w-[320px] md:border-l md:border-b-0 md:shadow-none">
+    <div className="bg-background border-border sticky top-0 z-10 flex w-full flex-col border-b shadow-sm md:static md:w-[320px] md:border-b-0 md:shadow-none">
       <div className="flex h-12 items-center gap-2 px-4">
         <h2 className="body-sm-semibold flex-1">Personalized for you</h2>
         <Tooltip.Provider delayDuration={300}>

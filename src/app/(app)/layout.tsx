@@ -10,7 +10,7 @@ import { siteCompanies } from "@/lib/content";
 import { designerBranding } from "@/lib/designer";
 import { sourceIndex } from "@/lib/sources";
 import { parseTheme } from "@/lib/theme";
-import { RAIL_COOKIE, SIDE_CHAT_COOKIE } from "@/lib/ui-cookies";
+import { AGENT_SIDE_COOKIE, parseAgentSide, RAIL_COOKIE, SIDE_CHAT_COOKIE } from "@/lib/ui-cookies";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const visitor = await getVisitor();
@@ -25,6 +25,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const railCollapsed = jar.get(RAIL_COOKIE)?.value === "collapsed" || parseTheme(visitor.theme).layout === "focus";
   /* Off Home the side chat starts open, unless the visitor closed it. */
   const sideOpen = jar.get(SIDE_CHAT_COOKIE)?.value !== "closed";
+  const agentSide = parseAgentSide(jar.get(AGENT_SIDE_COOKIE)?.value);
   const messages = thread ? await loadMessages(thread.id) : [];
 
   const designer = designerBranding();
@@ -37,6 +38,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       companies={companies}
       sourceLabels={Object.fromEntries([...sourceIndex().values()].map((src) => [src.id, src.label]))}
       initialSideOpen={sideOpen}
+      initialAgentSide={agentSide}
       designer={designer}
     >
       <AppShell

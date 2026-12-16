@@ -24,37 +24,47 @@ if (!existsSync(local)) {
 }
 
 const env = readEnvFile(".env.local");
-const session = env.get("SESSION_SECRET")?.trim();
-if (!session) {
-  const secret = randomBytes(32).toString("base64url");
-  setEnvFileValue(".env.local", "SESSION_SECRET", secret);
-  console.log("Generated SESSION_SECRET in .env.local");
-} else {
-  console.log("SESSION_SECRET is already set.");
+
+function fillSecret(name: string) {
+  if (env.get(name)?.trim()) {
+    console.log(`${name} is already set.`);
+    return;
+  }
+  setEnvFileValue(".env.local", name, randomBytes(32).toString("base64url"));
+  console.log(`Generated ${name} in .env.local`);
 }
+
+fillSecret("SESSION_SECRET");
+fillSecret("CRON_SECRET");
+fillSecret("EVAL_SECRET");
+fillSecret("REPORT_API_TOKEN");
 
 loadEnvFiles();
 await runNeonMigrateOnly();
 
 console.log(`
 ── Next steps ─────────────────────────────────────────────────
-1. Add secrets you must supply (ask the owner if needed):
-   • ANTHROPIC_API_KEY   — agent chat in production / API backend
-   • ADMIN_PASSWORD      — hash with: npm run hash-password -- 'your-admin-password'
-   • PORTFOLIO_PASSWORD  — optional locally (defaults to "portfolio" in dev)
+Secrets that can be generated are already in .env.local. Their values were not printed.
 
-2. Optional but recommended:
-   • DEMO_INVITE_PASSWORD — demo reviewer sign-in (/admin → Demo account)
-   • SITE_URL             — absolute URL for invite links (e.g. http://localhost:3100)
-   • OPEN_DEMO            — leave unset. true makes /demo public and can spend the Anthropic key
-   • REPORT_API_TOKEN     — machine API for invites (openssl rand -hex 32)
+Locally, with passwords unset, sign in as visitor "portfolio" and admin "admin".
+On a Vercel deploy, the first visit asks you to choose a password. You do not paste an API key.
 
-3. Install and run:
-   npm install
+Chat on Vercel uses that account's free AI Gateway allowance. The one step
+that is not in the repo: add a card under Vercel → AI Gateway so the free
+monthly credit can start. You are not charged for that credit.
+No card: set GEMINI_API_KEY from Google AI Studio. See the AI options table in the README.
+
+Optional later, one key:
+   • ANTHROPIC_API_KEY    — Claude
+   • OPENAI_API_KEY       — OpenAI
+   • AI_GATEWAY_API_KEY   — Gateway on a host that is not Vercel
+   • MODEL                — the model id for whichever key is active
+   • SITE_URL             — only if invite links should use a custom domain
+   • OPEN_DEMO            — leave unset
+
+Then:
    npm run dev -- -p 3100
-
-4. Verify:
    npm run verify
 
-Coding agents: read AGENTS.md for the full first-run checklist.
+Coding agents: read AGENTS.md, then skills/folio-setup/SKILL.md.
 `);

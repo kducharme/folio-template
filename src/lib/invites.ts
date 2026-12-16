@@ -4,6 +4,7 @@ import { randomInt, scryptSync } from "node:crypto";
 import { and, count, eq, gt, inArray, isNull, max, min, or, sql } from "drizzle-orm";
 
 import { getDb, schema } from "@/lib/db";
+import { resolveSiteUrl } from "@/lib/site-url";
 
 /* Personal invites. A password is three words and two digits
    ("maple-ridge-otter-42"), easy to read out or retype, about 32 bits from a
@@ -52,10 +53,7 @@ export function makeInviteSlug() {
   return Array.from({ length: 20 }, () => SLUG_CHARS[randomInt(SLUG_CHARS.length)]).join("");
 }
 
-export const SITE_URL =
-  process.env.SITE_URL?.replace(/\/$/, "") ||
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "http://localhost:3000";
+export const SITE_URL = resolveSiteUrl();
 export const personalUrl = (slug: string | null) => (slug ? `${SITE_URL}/i/${slug}` : null);
 
 export async function createInvite(input: {

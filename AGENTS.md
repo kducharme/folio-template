@@ -12,6 +12,7 @@ Canonical copies are in `skills/`. `.cursor/skills/` and `.claude/skills/` are g
 | --- | --- |
 | `folio-setup` | First-time setup, from zero to a live site, with the person in the loop |
 | `personalize` | Rewrite `content/` from their resume, links, or notes. No invented metrics |
+| `update-experience` | Bio, links, and jobs from pasted text or a resume |
 | `add-case-study` | Add one project page with valid frontmatter |
 | `deploy-vercel` | New Vercel project, Neon, env vars. Never someone else's project |
 | `research-company` | Public research for one company and role, cited, saved under `research/` |
@@ -74,14 +75,18 @@ Full list and comments: **`.env.example`**. Critical variables:
 | `SESSION_SECRET` | Production; recommended locally | Signs session cookies (`openssl rand -base64 32` or `npm run setup`) |
 | `PORTFOLIO_PASSWORD` | Production | Visitor password (hash: `npm run hash-password -- '…'`); local default `portfolio` if unset in dev |
 | `ADMIN_PASSWORD` | Production | `/admin` password (same hashing); local default `admin` if unset in dev |
-| `ANTHROPIC_API_KEY` | Production agent | Claude via AI SDK |
+| `ANTHROPIC_API_KEY` | Optional | Claude. Wins over the other keys. |
+| `OPENAI_API_KEY` | Optional | OpenAI. Used when no Anthropic key is set. |
+| `GEMINI_API_KEY` | Optional | Google AI Studio. No card. Free tier may use prompts to improve Google's products. |
+| `AI_GATEWAY_API_KEY` | Off Vercel | AI Gateway with a key. On Vercel, OIDC is used when this is empty. |
+| `MODEL` | Optional | One model id for the active provider. `AGENT_MODEL` is the fallback. |
 | `SITE_URL` | Production + invite links | Absolute origin for `/i/<slug>` links (e.g. `https://you.vercel.app`) |
 | `OPEN_DEMO` | Optional, off by default | `true` → passwordless `/demo`. Each visit is its own visitor. Set an Anthropic spending cap first. |
 | `DEMO_INVITE_PASSWORD` | Optional | Password for the persistent demo invite; synced on use |
 | `REPORT_API_TOKEN` | Machine API | Bearer token for `/api/agent/*`; unset → 401 |
 | `CRON_SECRET` | Production cron | Bearer for `/api/cron/learnings` (see `vercel.json`) |
 
-Also see `AGENT_MODEL`, chat limits, `OWNER_INVITE_IDS`, `ACCESS_REQUEST_WEBHOOK_URL`, `EVAL_SECRET` in `.env.example`.
+Also see chat limits, `OWNER_INVITE_IDS`, `ACCESS_REQUEST_WEBHOOK_URL`, `EVAL_SECRET` in `.env.example`. Key order and the AI options table are in `README.md`.
 
 ---
 
@@ -150,7 +155,7 @@ Procedures live in mirrored skills:
 - `.cursor/skills/<name>/SKILL.md`
 - `.claude/skills/<name>/SKILL.md`
 
-Names: `setup-local`, `personalize`, `add-case-study`, `deploy-vercel`, `create-invite`, `troubleshoot`.
+Names: `setup-local`, `personalize`, `update-experience`, `add-case-study`, `deploy-vercel`, `create-invite`, `create-tailored-invite`, `research-company`, `troubleshoot`.
 
 ---
 
@@ -159,15 +164,13 @@ Names: `setup-local`, `personalize`, `add-case-study`, `deploy-vercel`, `create-
 Follow in order. **Ask the human only** for secrets you cannot invent (API keys, chosen passwords, production domain decisions).
 
 1. **If a person is present,** follow `skills/folio-setup/SKILL.md` instead of improvising. Otherwise clone `https://github.com/kducharme/folio-template` and **read** this file and `.env.example`.
-2. **Run** `npm install`.
-3. **Run** `npm run setup` — creates `.env.local`, generates `SESSION_SECRET` if empty, runs Neon migrate when `DATABASE_URL` is set. Does not overwrite existing secrets.
-4. **Ask the human** for `ANTHROPIC_API_KEY` when they want API-backed chat (required for production-like agent behavior).
-5. **Ask the human** for desired `ADMIN_PASSWORD` and `PORTFOLIO_PASSWORD`; run `npm run hash-password` and write hashes into `.env.local` (or use dev defaults locally only).
-6. **Set** `SITE_URL` to `http://localhost:3100` (or their chosen port) for local invite testing.
-7. **Optional:** `DEMO_INVITE_PASSWORD` + `npm run seed:demo` for the admin demo account. Leave `OPEN_DEMO` unset unless the owner wants a public passwordless `/demo` and has set an Anthropic spending cap.
-8. **Run** `npm run build` once (or `npm run dev`) so Next generates route types, then `npm run dev -- -p 3100` and `npm run verify`.
-9. **Personalize** with skill `personalize` — rewrite `content/about.md`, companies, projects, knowledge for the owner (starter: Alex Rivera → real name).
-10. **Before deploy:** `npm run verify -- --production`, confirm Vercel project name env vars, run skill `deploy-vercel`.
+2. **Run** `npm install` and `npm run setup`. Setup writes `.env.local` and generates `SESSION_SECRET`, `CRON_SECRET`, `EVAL_SECRET`, and `REPORT_API_TOKEN` when empty. It does not print those values.
+3. **Do not ask** for an Anthropic key. On Vercel, chat uses AI Gateway with no key. Locally, with no key, chat is a scripted stand-in. Ask for a key only if they want Claude.
+4. **Do not ask** for passwords on a Vercel deploy. The first visit to the site is `/setup`, where they choose one password. Locally, unset passwords are visitor `portfolio` and admin `admin`.
+5. **Leave** `SITE_URL` unset unless they have a custom domain. Invite links use the Vercel domain, or `http://localhost:3100` locally.
+6. **Content** is `content/`. Read `content/README.md`. Use `update-experience` and `add-case-study`. Do not invent metrics.
+7. **Invites:** after `research-company`, give them a prefilled `/admin/invites/new?...` link (`create-tailored-invite`). Do not make them retype the research.
+8. **Deploy** with the button in the README, or skill `deploy-vercel`, into a **new** Vercel project. The one extra step is a card under Vercel → AI Gateway so the free monthly credit can start. Do not buy AI Gateway credits.
 
 ---
 

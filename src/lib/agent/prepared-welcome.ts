@@ -22,7 +22,8 @@ import { researchFor } from "@/lib/research/store";
 
 import type { Teaser } from "./invite-teaser";
 import { activeLearnings } from "./learnings";
-import { agentModel, DEFAULT_MODEL } from "./model";
+import { modelIdFor } from "./chat-backend";
+import { agentModel } from "./model";
 import { staticInstructions, visitorInstructions } from "./system-prompt";
 import { buildTools } from "./tools";
 import { dropTrailingPointer, endAtQuestions, stopAtComplete, stopAtQuestions } from "./turn-end";
@@ -103,7 +104,7 @@ export async function prepareWelcome(inviteId: string): Promise<PreparedWelcome 
     tools,
     generateMessageId: createIdGenerator({ prefix: "msg", size: 16 }),
     messageMetadata: ({ part }) =>
-      part.type === "finish" ? { backend: agent.backend, model: process.env.AGENT_MODEL || DEFAULT_MODEL, prepared: true } : undefined,
+      part.type === "finish" ? { backend: agent.backend, model: modelIdFor(agent.backend), prepared: true } : undefined,
   });
   for await (const message of readUIMessageStream({ stream })) reply = message;
   const said = reply?.parts.some((p) => p.type === "text" && p.text.trim());

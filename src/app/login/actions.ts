@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { findActiveCode, markCodeUsed } from "@/lib/access-codes";
-import { developmentDefault } from "@/lib/auth/dev-defaults";
 import { verifyPassword } from "@/lib/auth/password";
+import { resolveSharedPassword } from "@/lib/owner-settings";
 import { getDb, schema } from "@/lib/db";
 import { demoInviteFor } from "@/lib/demo";
 import { designerBranding } from "@/lib/designer";
@@ -91,7 +91,7 @@ export async function login(_prev: LoginState, data: FormData): Promise<LoginSta
 
   /* The shared password, a personal invite, or one of the designer's trackable
      access codes. */
-  const stored = developmentDefault(process.env.PORTFOLIO_PASSWORD, "portfolio");
+  const stored = await resolveSharedPassword("portfolio");
   const shared = verifyPassword(parsed.data.password, stored);
   /* The demo account (lib/demo) signs in only with DEMO_INVITE_PASSWORD. */
   const demo = shared ? null : await demoInviteFor(parsed.data.password);

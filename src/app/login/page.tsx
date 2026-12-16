@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 
 import { isOpenDemo } from "@/lib/open-demo";
+import { needsOwnerSetup } from "@/lib/owner-settings";
+import { redirect } from "next/navigation";
 
 import { LoginScreen } from "./login-screen";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  if (await needsOwnerSetup()) redirect("/setup");
   const { next, code, ref, utm_source, error } = await searchParams;
   const str = (v: unknown) => (typeof v === "string" ? v : undefined);
   return (

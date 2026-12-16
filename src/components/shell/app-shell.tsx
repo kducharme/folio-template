@@ -52,7 +52,7 @@ export function AppShell({
     });
   }, []);
 
-  const { sideOpen, setSideOpen, sideTapped, panel } = useConversation();
+  const { sideOpen, setSideOpen, sideTapped, panel, agentSide } = useConversation();
   const [finding, setFinding] = useState(false);
   const pathname = usePathname();
   /* Off Home the side chat is open unless the visitor closed it. Phones,
@@ -145,12 +145,14 @@ export function AppShell({
         </div>
       </div>
 
-      {/* Off Home the agent sits on the left of the page and slides in from
-          that side. Its width opens on the rail's clock (--dur-med, --ease);
-          the column inside keeps a fixed width so nothing reflows mid-slide.
-          Phones get a left drawer. Home is already the conversation, with the
-          agent on the left and the plan on the right. */}
-      <div className="bg-background flex min-h-0 min-w-0 flex-1">
+      {/* Off Home the agent starts on the left. The visitor can pin it to
+          the right. A gap separates it from the page. Phones keep a left drawer. */}
+      <div
+        className={cn(
+          "flex min-h-0 min-w-0 flex-1 bg-background",
+          pathname !== "/" && showSide && "md:gap-3 md:bg-sidebar md:p-3 md:pl-0",
+        )}
+      >
         {pathname !== "/" && showSidePhone ? (
           <button
             type="button"
@@ -161,23 +163,31 @@ export function AppShell({
         ) : null}
         {pathname !== "/" ? (
           <div
+            data-testid="agent-panel"
+            data-agent-side={agentSide}
             aria-hidden={!showSide}
             inert={!showSide ? true : undefined}
             className={cn(
               "fixed inset-y-0 left-0 z-40 flex w-[min(100vw-2.5rem,480px)] transition-transform duration-(--dur-med) ease-(--ease) motion-reduce:transition-none",
-              "md:static md:z-auto md:h-dvh md:max-w-none md:shrink-0 md:overflow-hidden md:transition-[width,opacity]",
+              "md:static md:z-auto md:h-auto md:max-w-none md:shrink-0 md:self-stretch md:overflow-hidden md:rounded-lg md:transition-[width,opacity]",
+              agentSide === "right" && "md:order-2",
               showSidePhone ? "translate-x-0" : "max-md:pointer-events-none max-md:-translate-x-full",
               showSide
                 ? "md:pointer-events-auto md:visible md:w-[480px] md:translate-x-0 md:opacity-100"
                 : "md:pointer-events-none md:w-0 md:opacity-0",
             )}
           >
-            <div className="bg-card flex min-h-0 w-full flex-col shadow-xl md:w-[480px] md:shrink-0 md:border-r md:shadow-none">
+            <div className="bg-card flex min-h-0 w-full flex-col shadow-xl md:w-[480px] md:shrink-0 md:rounded-lg md:shadow-none">
               <Conversation variant="side" onClose={() => setSideOpen(false)} />
             </div>
           </div>
         ) : null}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div
+          className={cn(
+            "flex min-h-0 min-w-0 flex-1 flex-col",
+            pathname !== "/" && showSide && "md:overflow-hidden md:rounded-lg md:bg-background",
+          )}
+        >
           <PageBar
             companies={companies}
             onMenu={() => setOpen(true)}

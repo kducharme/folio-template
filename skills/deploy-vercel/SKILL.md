@@ -9,27 +9,16 @@ description: Create a new Vercel project, configure env vars and Neon, migrate, 
 
 - **Create a new Vercel project** for this owner every time.
 - **Never** change env vars, domains, or Git links on another designer’s live portfolio (e.g. a named production project for a different person).
-- Import `https://github.com/kducharme/folio-template` (`main`), or the owner's fork. Do not import the private production portfolio repo.
+- Prefer the Deploy button in `README.md`. It attaches Neon and asks for no environment variables.
+- If you import by hand, import **the owner's fork**. Import `https://github.com/kducharme/folio-template` only when they do not have a fork yet. Never import someone else's private portfolio.
 
 ## Steps
 
-1. Human: approve new Vercel project name.
-2. Import `https://github.com/kducharme/folio-template` (branch `main`, or the owner's fork).
-3. Add **Neon** integration → confirms `DATABASE_URL`.
-4. Set production environment variables (`AGENTS.md` table):
-   - `SESSION_SECRET` (new random)
-   - `PORTFOLIO_PASSWORD`, `ADMIN_PASSWORD` (hashed via `npm run hash-password`)
-   - `ANTHROPIC_API_KEY`
-   - `SITE_URL` = `https://<their-vercel-domain>`
-   - `CRON_SECRET` (random bearer for cron route)
-   - Optional: `REPORT_API_TOKEN`, `DEMO_INVITE_PASSWORD`, `OPEN_DEMO`
-5. Deploy and watch build logs for `[migrate] Database is up to date.`
-6. Post-deploy verification:
-   - `/login` with portfolio password
-   - `/admin` with admin password
-   - Create invite → open `/i/<slug>` (link must use `SITE_URL`)
-   - Send a chat message (confirms API key)
-   - Optional: `npm run verify -- --production` against pulled env locally
+1. New Vercel project. Accept the Neon database when it is offered. Do not paste `ANTHROPIC_API_KEY`, passwords, or `SESSION_SECRET` unless they asked for those overrides.
+2. Deploy. The build migrates the database.
+3. Open the site. They choose a password on `/setup` before anyone else does.
+4. Tell them to add a card under Vercel → AI Gateway so the free monthly credit can start. Do not buy credits.
+5. Check `/login`, `/admin`, one invite from `/admin/invites/new`, and one chat message. Invite links use the Vercel domain when `SITE_URL` is unset. If chat says a card is needed, that is the AI Gateway step above, not a missing API key.
 
 ## Preview environments
 

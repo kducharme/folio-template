@@ -1,6 +1,6 @@
 import "server-only";
 
-import { scryptSync, timingSafeEqual } from "node:crypto";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 /* Shared passwords are stored as scrypt hashes: `scrypt:<salt>:<hash>`, both
    base64url. `npm run hash-password -- '<password>'` prints one. A plain value
@@ -8,6 +8,12 @@ import { scryptSync, timingSafeEqual } from "node:crypto";
    is hash-to-hash and constant-time), which keeps local setup to one line. */
 
 const KEYLEN = 32;
+
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, KEYLEN);
+  return `scrypt:${salt.toString("base64url")}:${hash.toString("base64url")}`;
+}
 
 export function verifyPassword(input: string, stored: string | undefined): boolean {
   if (!stored || !input) return false;

@@ -139,8 +139,11 @@ export default async function AdminPage() {
           </TextLink>
           <h1 className="kit-display">Admin</h1>
           <p className="kit-p text-muted-foreground">
-            Who&apos;s visiting, which access code they came in with, and what they ask. Create a
-            code per company or person, send its share link, and revoke it whenever you like.
+            Invites are personal links for one recruiter or company. Each one is also a job you can follow.
+            Your bio and case studies live in the <code>content</code> folder, not on this page.
+          </p>
+          <p className="kit-small">
+            <TextLink href="/admin/invites/new" className="kit-small">Create an invite</TextLink>
           </p>
         </header>
 

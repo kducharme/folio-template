@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLineLeft, ArrowLineRight } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 import { useConversation } from "@/components/chat/chat-provider";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
    ─────────────────────────────────────────────────────────────────────────── */
 
 export function ContinuousChatHome({ initialPlan }: { initialPlan: PlanProgress }) {
-  const { welcome, designer } = useConversation();
+  const { welcome, designer, agentSide, setAgentSide } = useConversation();
   const [plan] = useState<PlanProgress>(initialPlan);
 
   // Kick off the welcome when the thread is empty
@@ -29,18 +30,32 @@ export function ContinuousChatHome({ initialPlan }: { initialPlan: PlanProgress 
   // For now, the plan is static and shown to guide the conversation
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
-      <div className="order-2 flex min-h-0 min-w-0 flex-1 flex-col md:order-1">
+    <div
+      data-agent-side={agentSide}
+      className={cn(
+        "bg-sidebar flex min-h-0 min-w-0 flex-1 flex-col md:gap-3 md:p-3",
+        agentSide === "right" ? "md:flex-row-reverse" : "md:flex-row",
+      )}
+    >
+      <div className="bg-background order-2 flex min-h-0 min-w-0 flex-1 flex-col md:order-none md:overflow-hidden md:rounded-lg">
         <Conversation
           key="continuous"
           header={
             <header className="flex h-12 shrink-0 items-center gap-2 border-b px-6">
               <h1 className="body-sm-semibold min-w-0 flex-1 truncate">{chatWithAgentLabel(designer)}</h1>
+              <button
+                type="button"
+                aria-label={agentSide === "left" ? "Pin chat to the right" : "Pin chat to the left"}
+                onClick={() => setAgentSide(agentSide === "left" ? "right" : "left")}
+                className="text-muted-foreground hover:bg-muted hover:text-foreground hidden size-8 items-center justify-center rounded-md md:flex"
+              >
+                {agentSide === "left" ? <ArrowLineRight className="size-4" aria-hidden /> : <ArrowLineLeft className="size-4" aria-hidden />}
+              </button>
             </header>
           }
         />
       </div>
-      <div className={cn("order-1 w-full shrink-0 md:order-2 md:w-[320px]")}>
+      <div className="bg-background order-1 w-full shrink-0 md:order-none md:w-[320px] md:overflow-hidden md:rounded-lg">
         <PlanPanel progress={plan} />
       </div>
     </div>

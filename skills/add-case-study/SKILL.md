@@ -5,6 +5,8 @@ description: Add a new case study project page with correct Markdown frontmatter
 
 # Add a case study
 
+Read `content/README.md`. They can paste notes, a doc, or drop images in chat. You write the files. Copy `content/projects/northstar-assistant.md` as the shape. Do not invent a metric. Images go in `content/media/<project-slug>/` and `visuals.file` is the filename only.
+
 ## 1. Company
 
 Ensure `content/companies/<company-slug>.md` exists. If not, create it with frontmatter matching siblings (`name`, dates, role, summary).

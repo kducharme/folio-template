@@ -23,6 +23,15 @@ const created = () => timestamp("created_at", { withTimezone: true }).notNull().
  *  with ("Linear"), so every sign-in says which share it came from. Stored in
  *  plain text on purpose: they're share links, and the designer needs to look them up
  *  again to re-send. */
+/** Passwords chosen on the first visit, when the deploy didn't set them
+ *  as environment variables. One row, id "owner". */
+export const siteSettings = pgTable("site_settings", {
+  id: text("id").primaryKey().default("owner"),
+  portfolioPasswordHash: text("portfolio_password_hash"),
+  adminPasswordHash: text("admin_password_hash"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const accessCodes = pgTable("access_codes", {
   id: uuid("id").primaryKey().defaultRandom(),
   code: text("code").notNull().unique(),

@@ -87,3 +87,5 @@ Limits that will fail the API if you ignore them: `plan` has 1 to 12 steps; `aud
 `projectSlugs` must be real slugs from `content/projects/` frontmatter. Read those files before you name them.
 
 Show the person the markdown and the **Unconfirmed** list. Wait for a yes before `create-tailored-invite`.
+
+When they say yes, do not hand them a blank form. Build the prefilled admin link described in `skills/create-tailored-invite/SKILL.md` and give them that URL. They open it, fix anything wrong, and click create.

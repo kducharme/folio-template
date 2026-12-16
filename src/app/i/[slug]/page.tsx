@@ -51,14 +51,18 @@ export default async function PersonalLinkPage({ params, searchParams }: PagePro
   const { ref, utm_source } = await searchParams;
   const str = (v: unknown) => (typeof v === "string" ? v : undefined);
   const companyLogoUrl = (invite.research as { companyLogoUrl?: string } | null)?.companyLogoUrl;
+  const teaser = (invite.teaser as Teaser | null) ?? null;
   return (
     <LoginScreen
       heading={invite.company ? `Welcome to my portfolio, ${invite.company}!` : "Welcome to my portfolio!"}
-      intro="I built my portfolio as an app, with a working agent version of me inside it, and set it up for you. Enter the password from my message to come in."
+      intro={
+        teaser?.welcome ||
+        "I built my portfolio as an app, with a working agent version of me inside it, and set it up for you. Enter the password from my message to come in."
+      }
       source={str(ref) ?? str(utm_source)}
       slug={slug}
       defaults={{ name: invite.name, email: invite.email ?? undefined, company: invite.company ?? undefined }}
-      teaser={(invite.teaser as Teaser | null) ?? null}
+      teaser={teaser}
       companyLogoUrl={companyLogoUrl}
       openDemo={isOpenDemo()}
     />

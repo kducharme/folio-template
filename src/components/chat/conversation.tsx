@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowBendDownRight, ArrowDown, X } from "@phosphor-icons/react";
+import { ArrowBendDownRight, ArrowDown, ArrowLineLeft, ArrowLineRight, X } from "@phosphor-icons/react";
 
 import { BlockHostProvider, LatestTurnProvider } from "@/components/blocks/block-host";
 import { IconButton } from "@/components/ds/buttons";
@@ -120,6 +120,8 @@ export function Conversation({
     openCaseStudy,
     designer,
     agentLabel,
+    agentSide,
+    setAgentSide,
   } = useConversation();
   const router = useRouter();
 
@@ -267,6 +269,14 @@ export function Conversation({
           {side ? (
             <header className="flex h-12 shrink-0 items-center gap-2 border-b pr-4 pl-6">
               <span className="body-sm-semibold min-w-0 flex-1 truncate">{agentLabel}</span>
+              <button
+                type="button"
+                aria-label={agentSide === "left" ? "Pin chat to the right" : "Pin chat to the left"}
+                onClick={() => setAgentSide(agentSide === "left" ? "right" : "left")}
+                className="text-muted-foreground hover:bg-muted hover:text-foreground hidden size-8 items-center justify-center rounded-md md:flex"
+              >
+                {agentSide === "left" ? <ArrowLineRight className="size-4" aria-hidden /> : <ArrowLineLeft className="size-4" aria-hidden />}
+              </button>
               <button
                 type="button"
                 aria-label="Close chat"

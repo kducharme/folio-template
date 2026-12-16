@@ -8,7 +8,8 @@ import { getDb, schema } from "@/lib/db";
 
 import { ungroundedNumbers } from "./grounding";
 import { activeLearnings } from "./learnings";
-import { agentModel, backend, DEFAULT_MODEL, utilityModel, type Backend } from "./model";
+import { modelIdFor } from "./chat-backend";
+import { agentModel, backend, utilityModel, type Backend } from "./model";
 import { designerBranding, realDesignerPhrase } from "@/lib/designer";
 import { staticInstructions, visitorInstructions } from "./system-prompt";
 import type { InboxItem } from "@/lib/inbox-types";
@@ -252,5 +253,5 @@ export async function runEvalCase(c: EvalCase, opts: { judge?: boolean; backend?
 }
 
 export function evalModelLabel(force?: Backend) {
-  return `${process.env.AGENT_MODEL || DEFAULT_MODEL} via ${force ?? backend()}`;
+  return `${modelIdFor(force ?? backend())} via ${force ?? backend()}`;
 }

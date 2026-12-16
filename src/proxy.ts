@@ -15,6 +15,7 @@ export async function proxy(request: NextRequest) {
   if (
     pathname === "/login" ||
     pathname === "/request-access" ||
+    pathname === "/setup" ||
     pathname === "/demo" ||
     pathname.startsWith("/i/") ||
     pathname.startsWith("/for/")
@@ -31,7 +32,9 @@ export async function proxy(request: NextRequest) {
     if (pathname === "/admin/login") return NextResponse.next();
     if (await verifyAdmin(request.cookies.get(ADMIN_COOKIE)?.value)) return NextResponse.next();
     if (pathname.startsWith("/api/")) return new NextResponse("Unauthorized", { status: 401 });
-    return NextResponse.redirect(new URL("/admin/login", request.url));
+    const login = new URL("/admin/login", request.url);
+    login.searchParams.set("next", pathname + search);
+    return NextResponse.redirect(login);
   }
 
   if (await verifySession(request.cookies.get(SESSION_COOKIE)?.value)) {

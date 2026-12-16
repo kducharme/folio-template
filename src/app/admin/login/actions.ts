@@ -3,8 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { developmentDefault } from "@/lib/auth/dev-defaults";
 import { verifyPassword } from "@/lib/auth/password";
+import { resolveSharedPassword } from "@/lib/owner-settings";
 import { ADMIN_COOKIE, ADMIN_MAX_AGE, cookieOptions, signAdmin } from "@/lib/auth/token";
 import { loginBlocked, recordAttempt } from "@/lib/login-attempts";
 import { requestIpHash } from "@/lib/request-ip";
@@ -16,7 +16,7 @@ export async function adminLogin(_prev: { error?: string }, data: FormData): Pro
   if (await loginBlocked(ipHash, ADMIN_SLUG)) {
     return { error: "Too many attempts. Try again in a few minutes." };
   }
-  const stored = developmentDefault(process.env.ADMIN_PASSWORD, "admin");
+  const stored = await resolveSharedPassword("admin");
   if (!verifyPassword(String(data.get("password") ?? ""), stored)) {
     await recordAttempt(ipHash, ADMIN_SLUG, false);
     await new Promise((r) => setTimeout(r, 400));
@@ -24,5 +24,10 @@ export async function adminLogin(_prev: { error?: string }, data: FormData): Pro
   }
   await recordAttempt(ipHash, ADMIN_SLUG, true);
   (await cookies()).set(ADMIN_COOKIE, await signAdmin(), cookieOptions(ADMIN_MAX_AGE));
-  redirect("/admin");
+  redirect(safeAdminNext(String(data.get("next") ?? "")));
+}
+
+function safeAdminNext(next: string) {
+  if (!next.startsWith("/admin") || next.startsWith("//") || next.includes("\\")) return "/admin";
+  return next;
 }

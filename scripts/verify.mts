@@ -29,14 +29,28 @@ const issues: Issue[] = [];
 if (production) {
   requireVar("DATABASE_URL", issues, "Use Neon on Vercel or set POSTGRES_URL.");
   requireVar("SESSION_SECRET", issues);
-  requireVar("PORTFOLIO_PASSWORD", issues, "Hash with npm run hash-password.");
-  requireVar("ADMIN_PASSWORD", issues, "Hash with npm run hash-password.");
-  requireVar("ANTHROPIC_API_KEY", issues);
-  requireVar("CRON_SECRET", issues, "Authorizes /api/cron/learnings (vercel.json).");
-  if (!env("SITE_URL")) {
+  if (!env("PORTFOLIO_PASSWORD") || !env("ADMIN_PASSWORD")) {
     issues.push({
       level: "warn",
-      message: "SITE_URL is unset; invite links in admin/API may use a hardcoded default until set.",
+      message: "PORTFOLIO_PASSWORD or ADMIN_PASSWORD is unset. A new Vercel site asks for a password on /setup. Set them here only if you want to override that.",
+    });
+  }
+  if (!env("ANTHROPIC_API_KEY")) {
+    issues.push({
+      level: "warn",
+      message: "No provider key is set. On Vercel, chat uses AI Gateway. Add a card under AI Gateway once, or set GEMINI_API_KEY for a no-card free tier.",
+    });
+  }
+  if (!env("CRON_SECRET")) {
+    issues.push({
+      level: "warn",
+      message: "CRON_SECRET is unset. The daily learnings job stays off until you set one. The site works without it.",
+    });
+  }
+  if (!env("SITE_URL") && !env("VERCEL_URL") && !env("VERCEL_PROJECT_PRODUCTION_URL")) {
+    issues.push({
+      level: "warn",
+      message: "SITE_URL is unset. Invite links fall back to the Vercel domain, or http://localhost:3100 locally.",
     });
   }
 } else {

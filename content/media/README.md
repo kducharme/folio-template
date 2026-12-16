@@ -1,10 +1,7 @@
-# Media assets
+# Case study images
 
-Add redacted screenshots, diagrams, and prototype captures here. Reference files from project frontmatter under `visuals`, for example:
+Put each project's images in a folder named like the project file:
 
-```yaml
-visuals:
-  - { id: my-shot, file: my-project/screen.webp, section: approach, width: 1200, height: 800, caption: "..." }
-```
+`content/media/<project-slug>/screen.webp`
 
-This starter includes a single placeholder SVG at `placeholder/project-visual.svg` for the Northstar Assistant case study.
+Reference the filename from that project's `visuals` (see `content/README.md`). The sample image for the Northstar Assistant study is `northstar-assistant/project-visual.svg`.

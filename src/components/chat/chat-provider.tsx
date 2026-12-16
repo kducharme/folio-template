@@ -24,7 +24,7 @@ import { agentLabel, type DesignerBranding } from "@/lib/designer-public";
 import { labelForPath, type SiteCompany } from "@/lib/paths";
 import { themeAttributes, themeSchema, type Theme } from "@/lib/theme";
 import { track } from "@/lib/track-client";
-import { SIDE_CHAT_COOKIE } from "@/lib/ui-cookies";
+import { AGENT_SIDE_COOKIE, AGENT_SIDE_STORAGE, SIDE_CHAT_COOKIE, type AgentSide } from "@/lib/ui-cookies";
 
 /* ── The conversations ────────────────────────────────────────────────────────
    Mounted once in the app layout, so conversations survive navigation. Each
@@ -71,6 +71,9 @@ type ChatContextValue = {
    *  visitor's choice is kept in a cookie. */
   sideOpen: boolean;
   setSideOpen: (open: boolean) => void;
+  /** Left by default. The visitor can pin the agent to the right. */
+  agentSide: AgentSide;
+  setAgentSide: (side: AgentSide) => void;
   /** The visitor opened it themselves this visit. Phones, where it covers
    *  the page, only show it then. */
   sideTapped: boolean;
@@ -162,6 +165,7 @@ export function ChatProvider({
   companies,
   sourceLabels,
   initialSideOpen = true,
+  initialAgentSide = "left",
   designer,
   children,
 }: {
@@ -170,6 +174,7 @@ export function ChatProvider({
   initialItemId: string | null;
   initialMessages: UIMessage[];
   initialSideOpen?: boolean;
+  initialAgentSide?: AgentSide;
   companies: SiteCompany[];
   /** Every source id's label (lib/sources), for citation chips. */
   sourceLabels: Record<string, string>;
@@ -412,6 +417,16 @@ export function ChatProvider({
 
   const [sideOpen, setSideOpenState] = useState(initialSideOpen);
   const [sideTapped, setSideTapped] = useState(false);
+  const [agentSide, setAgentSideState] = useState<AgentSide>(initialAgentSide);
+  const setAgentSide = useCallback((side: AgentSide) => {
+    setAgentSideState(side);
+    try {
+      localStorage.setItem(AGENT_SIDE_STORAGE, side);
+    } catch {
+      /* The cookie below is enough for the next visit. */
+    }
+    document.cookie = `${AGENT_SIDE_COOKIE}=${side}; path=/; max-age=31536000; samesite=lax`;
+  }, []);
   const setSideOpen = useCallback((open: boolean) => {
     setSideOpenState(open);
     if (open) setSideTapped(true);
@@ -479,6 +494,8 @@ export function ChatProvider({
       closePanel,
       sideOpen,
       setSideOpen,
+      agentSide,
+      setAgentSide,
       sideTapped,
       askAnything,
       nudge,
@@ -500,7 +517,7 @@ export function ChatProvider({
     }),
     [
       messages, status, busy, error, send, stop, queue, unqueue, welcome, welcoming, viewing,
-      panel, openPanel, openCaseStudy, closePanel, sideOpen, setSideOpen, sideTapped, askAnything, nudge, citation, cite, memoryIntro,
+      panel, openPanel, openCaseStudy, closePanel, sideOpen, setSideOpen, agentSide, setAgentSide, sideTapped, askAnything, nudge, citation, cite, memoryIntro,
       dismissMemoryIntro, inbox, activeItem, loadingItemId, openItem, markDone, dismissItem, addedItemId, celebration, clearCelebration,
       designer, designerAgentLabel,
     ],

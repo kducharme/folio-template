@@ -17,7 +17,8 @@ import { getSession, getVisitor } from "@/lib/auth/session";
 import { categorizeQuestion } from "@/lib/agent/insights";
 import { activeLearnings } from "@/lib/agent/learnings";
 import { checkChatLimits, recordChatMessage, recordLimited } from "@/lib/agent/limits";
-import { agentModel, DEFAULT_MODEL } from "@/lib/agent/model";
+import { explainChatFailure, modelIdFor } from "@/lib/agent/chat-backend";
+import { agentModel } from "@/lib/agent/model";
 import { staticInstructions, visitorInstructions } from "@/lib/agent/system-prompt";
 import { buildTools } from "@/lib/agent/tools";
 import type { Teaser } from "@/lib/agent/invite-teaser";
@@ -37,9 +38,9 @@ import { getDb, schema } from "@/lib/db";
 
 export const maxDuration = 60;
 
-function modelLabel(backend: string) {
-  const id = process.env.AGENT_MODEL || DEFAULT_MODEL;
-  return backend === "scripted" ? "scripted stand-in" : id;
+function modelLabel(which: string) {
+  if (which === "scripted") return "scripted stand-in";
+  return modelIdFor(which);
 }
 
 /** Claude Code replays earlier tool calls into its prompt as literal
@@ -267,7 +268,7 @@ export async function POST(request: Request) {
       onError: (error) => {
         console.error("[chat]", error);
         answered("");
-        return "Something went wrong on my side. Try that again in a moment.";
+        return explainChatFailure(error);
       },
     }),
   });

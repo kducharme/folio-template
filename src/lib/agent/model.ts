@@ -3,25 +3,29 @@ import "server-only";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { anthropic } from "@ai-sdk/anthropic";
-import type { Instructions, LanguageModel, ToolSet } from "ai";
+import { createGoogle } from "@ai-sdk/google";
+import { openai } from "@ai-sdk/openai";
+import { gateway, type Instructions, type LanguageModel, type ToolSet } from "ai";
 
+import { chooseBackend, modelIdFor, type Backend } from "./chat-backend";
 import { scriptedModel } from "./scripted-model";
 
-/** Sonnet for the conversation (it holds the voice and the rules far better
- *  than Haiku); Haiku for background jobs. With prompt caching, the ~12k
- *  tokens of content are billed at cache-read rates after the first call. */
+export type { Backend } from "./chat-backend";
+export { explainChatFailure, gatewayModelId, modelIdFor } from "./chat-backend";
+
+/** Sonnet for the conversation when Claude is selected; Haiku for background
+ *  jobs on that path. Other providers use MODEL, or their own default. */
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const UTILITY_MODEL = "claude-haiku-5-5";
 export const TOOL_SERVER = "portfolio";
 
 /* ── Which model answers ──────────────────────────────────────────────────────
-   Hosted: the Anthropic API (ANTHROPIC_API_KEY). Local: headless Claude Code
-   under the owner's own login, so testing bills his subscription, not the key.
-   AGENT_BACKEND=api|claude-code|scripted forces one. With neither a key nor
-   the `claude` CLI, a scripted stand-in keeps the pipeline testable.
+   On Vercel, with no key: AI Gateway via OIDC and the free default model.
+   One key swaps the provider. ANTHROPIC_API_KEY, then OPENAI_API_KEY, then
+   GEMINI_API_KEY (or GOOGLE_GENERATIVE_AI_API_KEY), then AI_GATEWAY_API_KEY.
+   MODEL is the model id for that provider. Locally, with no key: Claude
+   Code when the CLI is installed, otherwise a scripted stand-in.
    ─────────────────────────────────────────────────────────────────────────── */
-
-export type Backend = "api" | "claude-code" | "scripted";
 
 let cli: string | null | undefined;
 function claudeCli() {
@@ -35,10 +39,7 @@ function claudeCli() {
 }
 
 export function backend(): Backend {
-  const forced = process.env.AGENT_BACKEND;
-  if (forced === "api" || forced === "claude-code" || forced === "scripted") return forced;
-  if (process.env.NODE_ENV === "production") return "api";
-  return claudeCli() ? "claude-code" : process.env.ANTHROPIC_API_KEY ? "api" : "scripted";
+  return chooseBackend(process.env, { claudeCli: !!claudeCli() });
 }
 
 export type AgentModel = {
@@ -61,10 +62,26 @@ export type PromptParts = { cached: string; fresh: string };
    small. */
 const loadClaudeCode = () => import("ai-sdk-provider-claude-code");
 
+function directModel(which: Backend): LanguageModel {
+  const id = modelIdFor(which);
+  if (which === "openai") return openai(id) as LanguageModel;
+  if (which === "google") {
+    const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim();
+    return (apiKey ? createGoogle({ apiKey }) : createGoogle())(id) as LanguageModel;
+  }
+  return gateway.languageModel(modelIdFor("gateway")) as LanguageModel;
+}
+
 export async function agentModel(prompt: PromptParts, tools: ToolSet, force?: Backend): Promise<AgentModel> {
   const instructions = `${prompt.cached}\n\n${prompt.fresh}`;
   const which = force ?? backend();
-  const id = process.env.AGENT_MODEL || DEFAULT_MODEL;
+  const id = modelIdFor(which);
+
+  if (which === "gateway" || which === "openai" || which === "google") {
+    return { backend: which, model: directModel(which), tools, instructions };
+  }
+
+  if (which === "unconfigured") throw new Error("CHAT_UNCONFIGURED");
 
   if (which === "api") {
     if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
@@ -123,9 +140,10 @@ export async function agentModel(prompt: PromptParts, tools: ToolSet, force?: Ba
  *  available. */
 async function plainModel(family: "haiku" | "sonnet"): Promise<LanguageModel | null> {
   const which = backend();
+  if (which === "gateway" || which === "openai" || which === "google") return directModel(which);
   if (which === "api") {
     if (!process.env.ANTHROPIC_API_KEY) return null;
-    return anthropic(family === "haiku" ? UTILITY_MODEL : process.env.AGENT_MODEL || DEFAULT_MODEL);
+    return anthropic(family === "haiku" ? UTILITY_MODEL : modelIdFor("api"));
   }
   if (which === "claude-code") {
     const { claudeCode } = await loadClaudeCode();
@@ -167,7 +185,10 @@ export const reasoningModel = () => plainModel("sonnet");
    ─────────────────────────────────────────────────────────────────────────── */
 export async function researchAgent(fetchPage: ToolSet[string]) {
   const which = backend();
-  const id = process.env.AGENT_MODEL || DEFAULT_MODEL;
+  const id = modelIdFor(which);
+  if (which === "gateway" || which === "openai" || which === "google") {
+    return { backend: which, model: directModel(which), tools: { fetch_page: fetchPage } };
+  }
   if (which === "api") {
     if (!process.env.ANTHROPIC_API_KEY) return null;
     return {
