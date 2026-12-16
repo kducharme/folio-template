@@ -1,3 +1,4 @@
+<!-- GENERATED from skills/troubleshoot/SKILL.md. Edit that file, then run npm run sync-skills. -->
 ---
 name: troubleshoot
 description: Diagnose common Folio local and Vercel errors — database, env vars, auth, migrations, PGlite locks, and agent API failures.

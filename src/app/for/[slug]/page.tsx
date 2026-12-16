@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/* Personal links from before /i/ (/for/linear-k7qm) keep working until
+/* Personal links from before /i/ (/for/acme-k7qm) keep working until
    they're revoked: they open the same page at its new address. */
 
 export const dynamic = "force-dynamic";

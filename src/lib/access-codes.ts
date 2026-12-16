@@ -6,7 +6,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 
 /* Trackable passwords. Each code reads like who it's for plus a short random
-   tail ("linear-k7qm2x"), so the designer can tell them apart at a glance and nobody
+   tail ("acme-k7qm2x"), so the designer can tell them apart at a glance and nobody
    can guess one from another. Codes are matched case-insensitively. */
 
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"; // no 0/o, 1/l/i

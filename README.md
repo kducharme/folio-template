@@ -8,6 +8,20 @@ The **starter template** uses placeholder designer **Alex Rivera**. Swap the Mar
 
 ---
 
+## Quick start with your AI agent
+
+You do not need to know how to code. Open Cursor, Claude, Grok, Codex, or another agent that can read a repo, and paste:
+
+```
+Clone https://github.com/kducharme/folio-template and follow AGENTS.md to set up my portfolio.
+```
+
+The agent follows `skills/folio-setup`. It will stop and ask you to create accounts and paste keys. It should never read those keys back to you. You can close the chat and continue later.
+
+If the agent asks which file to trust: `AGENTS.md`, then `skills/folio-setup/SKILL.md`. `GROK.md` is the same start for an agent that only takes a short prompt.
+
+---
+
 ## Deploy to Vercel
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkducharme%2Ffolio-template)

@@ -46,7 +46,7 @@ console.log(`
 2. Optional but recommended:
    • DEMO_INVITE_PASSWORD — demo reviewer sign-in (/admin → Demo account)
    • SITE_URL             — absolute URL for invite links (e.g. http://localhost:3100)
-   • OPEN_DEMO=true       — passwordless demo at /demo (when enabled in app)
+   • OPEN_DEMO            — leave unset. true makes /demo public and can spend the Anthropic key
    • REPORT_API_TOKEN     — machine API for invites (openssl rand -hex 32)
 
 3. Install and run:

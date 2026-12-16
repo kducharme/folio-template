@@ -1,3 +1,4 @@
+<!-- GENERATED from skills/add-case-study/SKILL.md. Edit that file, then run npm run sync-skills. -->
 ---
 name: add-case-study
 description: Add a new case study project page with correct Markdown frontmatter, company match, and media under content/.
@@ -59,6 +60,6 @@ Avoid `TODO:` in finished content.
 
 ## Reference
 
-See existing files such as `content/projects/vanta-agent.md` for a full example.
+See `content/projects/northstar-assistant.md` for a full example, then replace that starter copy with the owner's real project.
 ## Pitfall
 Quote year-only `dates` in YAML (e.g. `dates: "2024"`) so gray-matter does not parse them as numbers.

@@ -47,7 +47,7 @@ const SLUG_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
 
 /** A personal link's slug: 20 random characters (about 99 bits), so a link
  *  can't be guessed and says nothing about who it's for. Links from before
- *  ("linear-k7qm") keep working. */
+ *  ("acme-k7qm") keep working. */
 export function makeInviteSlug() {
   return Array.from({ length: 20 }, () => SLUG_CHARS[randomInt(SLUG_CHARS.length)]).join("");
 }
