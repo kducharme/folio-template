@@ -146,26 +146,59 @@ describe("steerMessage", () => {
     assert.equal(steerMessage(steered, steps, 0, "How does Citations in AI Assist work?"), steered);
   });
 
-  it("does not add a second chip set when the turn already chips a plan step", () => {
+  it("does not add a second chip set when every chip is about the offered step", () => {
     const chips = {
       type: "tool-suggest_questions" as const,
       toolCallId: "c",
       state: "output-available" as const,
-      input: { questions: ["How do the citations work?", "Show the review step"] },
+      input: { questions: ["How do the citations work?", "Where do the citations show up?"] },
       output: {
         thread: [
           {
             kind: "actions",
             items: [
               { type: "prompt", label: "How do the citations work?", prompt: "How do the citations work?" },
-              { type: "prompt", label: "Show the review step", prompt: "Show the review step" },
+              { type: "prompt", label: "Where do the citations show up?", prompt: "Where do the citations show up?" },
             ],
           },
         ],
       },
     };
-    const original = message("The citations are on screen. Want the review step next?", [chips]);
+    const original = message("The citations are on screen. Want to see how Citations in AI Assist works?", [chips]);
     assert.equal(steerMessage(original, steps, 0), original);
+  });
+
+  it("replaces a chip menu that leaves the current step", () => {
+    const menu = {
+      type: "tool-suggest_questions" as const,
+      toolCallId: "c",
+      state: "output-available" as const,
+      input: {
+        questions: ["How do Northstar citations work?", "What is Northstar Assistant?", "Show me Northstar Onboarding"],
+      },
+      output: {
+        thread: [
+          {
+            kind: "actions",
+            items: [
+              { type: "prompt", label: "How do Northstar citations work?", prompt: "How do Northstar citations work?" },
+              { type: "prompt", label: "What is Northstar Assistant?", prompt: "What is Northstar Assistant?" },
+              { type: "prompt", label: "Show me Northstar Onboarding", prompt: "Show me Northstar Onboarding" },
+            ],
+          },
+        ],
+      },
+    };
+    const steered = steerMessage(
+      message("Want to see how Northstar's citations work? It maps to AI Assist on board books.", [menu]),
+      steps,
+      0,
+    );
+    const chip = steered.parts.find((part) => part.type === "tool-suggest_questions");
+    const questions = chip && "input" in chip ? (chip.input as { questions: string[] }).questions : [];
+    assert.match(questions.join(" "), /Citations in AI Assist/);
+    assert.doesNotMatch(questions.join(" "), /Onboarding|Northstar Assistant/);
+    assert.equal(steerMessage(steered, steps, 0), steered);
   });
 
   it("replaces a generic chip menu and leaves a second pass unchanged", () => {

@@ -127,11 +127,14 @@ export function promptChipLabels(parts: UIMessage["parts"]): string[] {
   return labels;
 }
 
+/** Every chip names this step. One mention in a longer menu does not count. */
 function chipsMatchStep(chips: string[], step: Step) {
-  const vocab = titleWords(step.title, 5);
-  if (!vocab.length) return false;
-  const blob = chips.join(" ").toLowerCase();
-  return vocab.some((word) => blob.includes(word));
+  const vocab = signalWords(step.title);
+  if (!vocab.length || chips.length < 2) return false;
+  return chips.every((chip) => {
+    const blob = chip.toLowerCase();
+    return vocab.some((word) => new RegExp(`\\b${word}\\b`).test(blob));
+  });
 }
 
 function sameChips(a: string[], b: string[]) {
@@ -170,10 +173,8 @@ export function steerMessage<T extends { role: string; parts: UIMessage["parts"]
      question stays on the current step. A question that names a step offers
      the one after it. */
   const asked = visitorText.trim();
-  const at = Math.min(Math.max(index, 0), steps.length - 1);
   const step = offerStep(steps, index, asked);
   if (!step) return message;
-  const discussed = steps[asked ? discussedIndex(steps, index, asked) : at] ?? step;
 
   const parts = message.parts.slice();
   let lastText = -1;
@@ -194,9 +195,7 @@ export function steerMessage<T extends { role: string; parts: UIMessage["parts"]
 
   const wanted = chipsFor(step);
   const existing = promptChipLabels(parts);
-  const keep =
-    sameChips(existing, wanted) ||
-    (existing.length >= 2 && (chipsMatchStep(existing, step) || chipsMatchStep(existing, discussed)));
+  const keep = sameChips(existing, wanted) || chipsMatchStep(existing, step);
   if (keep && !textChanged) return message;
   if (!keep) {
     const without = parts.filter((part) => toolNameOf(part) !== "suggest_questions");
