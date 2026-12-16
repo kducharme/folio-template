@@ -32,6 +32,15 @@ describe("steerClosing", () => {
     assert.doesNotMatch(next, /what would you like/i);
   });
 
+  it("drops a passive line that sits in front of the email", () => {
+    const next = steerClosing(
+      "Happy to talk it through. If you have questions, feel free to ask. For logistics, email me at alex@example.com.",
+      steps[1]!,
+    );
+    assert.match(next, /alex@example.com/);
+    assert.doesNotMatch(next, /feel free to ask/i);
+  });
+
   it("replaces a menu of options with one next move", () => {
     const next = steerClosing("Would you like the outcomes, or perhaps another project?", steps[1]!);
     assert.match(next, /^Want to see how Tasks with human review works\?/);

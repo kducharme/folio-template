@@ -85,14 +85,22 @@ export function bodyForOffer(text: string) {
   return text.slice(0, idx).trim();
 }
 
-/** Replace a passive last sentence with the step's hook. A specific closer stays. */
+/** Replace a passive closer with the step's hook. A menu in the last few
+ *  sentences counts, even when a contact line follows it. A specific closer stays. */
 export function steerClosing(text: string, step: Step): string {
   const parts = sentences(text);
-  const last = parts.at(-1) ?? "";
-  if (!PASSIVE.test(last)) return text;
+  let dropped = false;
+  const kept = parts.filter((sentence, i) => {
+    if (i < parts.length - 3 || !PASSIVE.test(sentence)) return true;
+    dropped = true;
+    return false;
+  });
+  if (!dropped) return text;
+  const rest = kept.join(" ").trim();
+  const last = sentences(rest).at(-1) ?? "";
+  if (/Want to see how .+ works\?/i.test(last) || /@/.test(last)) return rest;
   const hook = hookFor(step);
-  if (parts.length <= 1) return hook;
-  return `${parts.slice(0, -1).join(" ")} ${hook}`;
+  return rest ? `${rest} ${hook}` : hook;
 }
 
 function toolNameOf(part: { type: string; toolName?: string }) {
