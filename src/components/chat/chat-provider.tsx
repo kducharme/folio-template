@@ -20,7 +20,9 @@ import type { ToolResult } from "@/components/blocks/schema";
 import type { Citation } from "@/lib/attachments";
 import type { CaseStudyData } from "@/lib/case-study-data";
 import type { InboxItem, InboxState, MoveResult } from "@/lib/inbox-types";
+import { steerMessage } from "@/lib/agent/forward";
 import { agentLabel, type DesignerBranding } from "@/lib/designer-public";
+import type { PlanProgress } from "@/lib/plan";
 import { labelForPath, type SiteCompany } from "@/lib/paths";
 import { themeAttributes, themeSchema, type Theme } from "@/lib/theme";
 import { track } from "@/lib/track-client";
@@ -101,6 +103,8 @@ type ChatContextValue = {
   clearCelebration: () => void;
   designer: DesignerBranding;
   agentLabel: string;
+  /** The conversation plan. Chips and closers follow its current step. */
+  plan: PlanProgress;
 };
 
 const Ctx = createContext<ChatContextValue | null>(null);
@@ -167,6 +171,7 @@ export function ChatProvider({
   initialSideOpen = true,
   initialAgentSide = "left",
   designer,
+  plan,
   children,
 }: {
   initialInbox: InboxState;
@@ -179,6 +184,8 @@ export function ChatProvider({
   /** Every source id's label (lib/sources), for citation chips. */
   sourceLabels: Record<string, string>;
   designer: DesignerBranding;
+  /** Steps for this visitor. Closers and chips follow the current one. */
+  plan: PlanProgress;
   children: ReactNode;
 }) {
   const designerAgentLabel = agentLabel(designer);
@@ -221,12 +228,25 @@ export function ChatProvider({
   );
   const activeId = active.id;
 
-  const { messages, sendMessage, status, stop, error } = useChat({
+  const { messages, sendMessage, setMessages, status, stop, error } = useChat({
     chat: active.chat,
     /* Re-render at most every 50ms while streaming, not on every token. */
     experimental_throttle: 50,
   });
   const busy = status === "submitted" || status === "streaming";
+
+  /* The model sometimes ends on an open question and skips the chips. Once
+     the turn has settled, close it on the current plan step so the visitor
+     can tap a next move. Only the latest turn keeps those chips. */
+  useEffect(() => {
+    if (busy || plan.steps.length === 0) return;
+    const last = messages.at(-1);
+    if (!last || last.role !== "assistant") return;
+    const found = plan.steps.findIndex((step) => step.id === plan.currentStep?.id);
+    const steered = steerMessage(last, plan.steps, found < 0 ? 0 : found);
+    if (steered === last) return;
+    setMessages((current) => current.map((m) => (m.id === last.id ? steered : m)));
+  }, [busy, messages, plan, setMessages]);
 
   const [panel, setPanel] = useState<PanelContent | null>(null);
   const [memoryIntro, setMemoryIntro] = useState<{ note: string } | null>(null);
@@ -514,12 +534,13 @@ export function ChatProvider({
       clearCelebration,
       designer,
       agentLabel: designerAgentLabel,
+      plan,
     }),
     [
       messages, status, busy, error, send, stop, queue, unqueue, welcome, welcoming, viewing,
       panel, openPanel, openCaseStudy, closePanel, sideOpen, setSideOpen, agentSide, setAgentSide, sideTapped, askAnything, nudge, citation, cite, memoryIntro,
       dismissMemoryIntro, inbox, activeItem, loadingItemId, openItem, markDone, dismissItem, addedItemId, celebration, clearCelebration,
-      designer, designerAgentLabel,
+      designer, designerAgentLabel, plan,
     ],
   );
 

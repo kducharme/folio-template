@@ -6,6 +6,9 @@ import { AppShell } from "@/components/shell/app-shell";
 import { getVisitor, isAdmin } from "@/lib/auth/session";
 import { loadMessages } from "@/lib/chat-store";
 import { ensureInbox, landingItem, threadForItem } from "@/lib/inbox";
+import { getInvite } from "@/lib/invites";
+import { initializePlanProgress } from "@/lib/plan";
+import { researchFor } from "@/lib/research/store";
 import { siteCompanies } from "@/lib/content";
 import { designerBranding } from "@/lib/designer";
 import { sourceIndex } from "@/lib/sources";
@@ -27,6 +30,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const sideOpen = jar.get(SIDE_CHAT_COOKIE)?.value !== "closed";
   const agentSide = parseAgentSide(jar.get(AGENT_SIDE_COOKIE)?.value);
   const messages = thread ? await loadMessages(thread.id) : [];
+  let research = null;
+  if (visitor.inviteId) {
+    const invite = await getInvite(visitor.inviteId);
+    if (invite) research = await researchFor(invite).catch(() => null);
+  }
+  const plan = initializePlanProgress(research);
 
   const designer = designerBranding();
 
@@ -40,6 +49,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       initialSideOpen={sideOpen}
       initialAgentSide={agentSide}
       designer={designer}
+      plan={plan}
     >
       <AppShell
         companies={companies}

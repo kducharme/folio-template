@@ -107,6 +107,10 @@ export function planBrief(progress: PlanProgressLike): string {
     lines.push(`Goal: ${currentStep.goal}`);
     if (currentStep.rationale) lines.push(`Why: ${currentStep.rationale}`);
   }
+  lines.push("");
+  lines.push(
+    "Close every turn, including the opening and a thanks, on a specific next move about the current step (or the next step, if this reply already covered the current one). Name the work and why it matters for them. Example: \"Want to see how Northstar's citations work? It maps to AI Assist on board books.\" Then suggest_questions. The chips are that move, in the visitor's voice. Never end on an open \"what would you like to explore?\"",
+  );
   lines.push("</plan>");
   return lines.join("\n");
 }

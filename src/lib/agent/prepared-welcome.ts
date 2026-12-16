@@ -17,12 +17,14 @@ import { getDb, schema } from "@/lib/db";
 import type { Invite } from "@/lib/db/schema";
 import { ensureInbox, INTRO, isWhy, plannedItems, threadForItem, type InboxItem } from "@/lib/inbox";
 import { getInvite } from "@/lib/invites";
+import { initializePlanProgress } from "@/lib/plan";
 import { hasSubstance } from "@/lib/research/package";
 import { researchFor } from "@/lib/research/store";
 
 import type { Teaser } from "./invite-teaser";
 import { activeLearnings } from "./learnings";
 import { modelIdFor } from "./chat-backend";
+import { steerMessage } from "./forward";
 import { NO_TEXT_FALLBACK, replyWasOnlyLeak, sanitizeAssistantMessage } from "./visible-reply";
 import { agentModel } from "./model";
 import { staticInstructions, visitorInstructions } from "./system-prompt";
@@ -53,6 +55,11 @@ export async function prepareWelcome(inviteId: string): Promise<PreparedWelcome 
   if (!hasSubstance(research)) return null;
 
   const teaserAsk = (invite.teaser as Teaser | null)?.teaser.ask ?? null;
+  const plan = initializePlanProgress(research);
+  const stepAt = Math.max(
+    0,
+    plan.steps.findIndex((step) => step.id === plan.currentStep?.id),
+  );
   /* Their inbox as it's written for them, as if they'd read the introduction
      and opened "Why the designer, for <company>". */
   const now = new Date().toISOString();
@@ -84,6 +91,7 @@ export async function prepareWelcome(inviteId: string): Promise<PreparedWelcome 
         memory: ["First visit."],
         invite: { note: invite.note, role: invite.role, teaserAsk },
         research,
+        plan,
         inbox: { current: why, items },
       }),
     },
@@ -124,6 +132,7 @@ export async function prepareWelcome(inviteId: string): Promise<PreparedWelcome 
         : p,
     ),
   };
+  reply = steerMessage(reply, plan.steps, stepAt);
 
   const prepared: PreparedWelcome = { messages: [opening, reply] };
   const db = await getDb();
@@ -136,18 +145,26 @@ export async function prepareWelcome(inviteId: string): Promise<PreparedWelcome 
  *  A conversation that's already started is never touched. */
 export async function seedPreparedWelcome(
   visitor: { id: string; name: string; company: string | null; inviteId: string | null },
-  invite: Pick<Invite, "preparedWelcome"> | null,
+  invite: Pick<Invite, "id" | "preparedWelcome" | "research"> | null,
 ) {
   const prepared = invite?.preparedWelcome as PreparedWelcome | null | undefined;
-  if (!prepared?.messages?.length) return;
+  if (!invite || !prepared?.messages?.length) return;
   const { items } = await ensureInbox(visitor);
   const why = items.find((i) => isWhy(i.slug));
   if (!why) return;
   const thread = await threadForItem(visitor.id, why.id);
   if ((await loadMessages(thread.id)).length) return;
+  /* An opening prepared before chips were guaranteed still ends on a passive
+     question. Repair it as it is copied, so a new visitor doesn't see that. */
+  const research = await researchFor(invite).catch(() => null);
+  const plan = initializePlanProgress(research);
+  const stepAt = Math.max(
+    0,
+    plan.steps.findIndex((step) => step.id === plan.currentStep?.id),
+  );
   await saveMessages(
     thread.id,
-    prepared.messages.map((m) => ({ ...m, id: `msg-pw-${crypto.randomUUID()}` })),
+    prepared.messages.map((m) => steerMessage({ ...m, id: `msg-pw-${crypto.randomUUID()}` }, plan.steps, stepAt)),
   );
 }
 

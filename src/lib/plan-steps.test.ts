@@ -53,6 +53,7 @@ describe("planBrief", () => {
     });
     assert.match(brief, /Why this step: The posting asks for sources a director can check/);
     assert.match(brief, /Do not add a generic tour/);
+    assert.match(brief, /specific next move/);
     assert.doesNotMatch(brief, /then agent work/);
   });
 });

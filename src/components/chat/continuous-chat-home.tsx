@@ -1,13 +1,12 @@
 "use client";
 
 import { ArrowLineLeft, ArrowLineRight } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { useConversation } from "@/components/chat/chat-provider";
 import { chatWithAgentLabel } from "@/lib/designer-public";
 import { Conversation } from "@/components/chat/conversation";
 import { PlanPanel } from "@/components/plan/plan-panel";
-import type { PlanProgress } from "@/lib/plan";
 import { cn } from "@/lib/utils";
 
 /* ── Continuous Chat Home ─────────────────────────────────────────────────────
@@ -16,9 +15,8 @@ import { cn } from "@/lib/utils";
    with a first-person intro, then follows the plan while adapting to questions.
    ─────────────────────────────────────────────────────────────────────────── */
 
-export function ContinuousChatHome({ initialPlan }: { initialPlan: PlanProgress }) {
-  const { welcome, designer, agentSide, setAgentSide } = useConversation();
-  const [plan] = useState<PlanProgress>(initialPlan);
+export function ContinuousChatHome() {
+  const { welcome, designer, agentSide, setAgentSide, plan } = useConversation();
 
   // Kick off the welcome when the thread is empty
   useEffect(() => {

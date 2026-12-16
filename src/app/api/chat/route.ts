@@ -18,6 +18,7 @@ import { categorizeQuestion } from "@/lib/agent/insights";
 import { activeLearnings } from "@/lib/agent/learnings";
 import { checkChatLimits, recordChatMessage, recordLimited } from "@/lib/agent/limits";
 import { explainChatFailure, modelIdFor } from "@/lib/agent/chat-backend";
+import { steerMessage } from "@/lib/agent/forward";
 import { agentModel } from "@/lib/agent/model";
 import { staticInstructions, visitorInstructions } from "@/lib/agent/system-prompt";
 import { buildTools } from "@/lib/agent/tools";
@@ -247,7 +248,11 @@ export async function POST(request: Request) {
         return undefined;
       },
       onEnd: async ({ responseMessage }) => {
-        const saved = sanitizeAssistantMessage(responseMessage, fallback);
+        const stepAt = Math.max(
+          0,
+          planProgress.steps.findIndex((step) => step.id === planProgress.currentStep?.id),
+        );
+        const saved = steerMessage(sanitizeAssistantMessage(responseMessage, fallback), planProgress.steps, stepAt);
         await saveMessages(thread.id, [saved]);
         const meta = (responseMessage.metadata ?? {}) as Record<string, number | string | null>;
         const db = await getDb();
