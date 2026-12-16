@@ -11,14 +11,14 @@ export const ADMIN_MAX_AGE = 60 * 60 * 12;
 export type SessionClaims = { sid: string; vid: string; name: string };
 
 function secret() {
-  const value = process.env.SESSION_SECRET;
-  if (!value) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("SESSION_SECRET is not set");
-    }
+  const value = process.env.SESSION_SECRET?.trim();
+  if (value) return new TextEncoder().encode(value);
+  /* A known key only while running `next dev`. Production, tests, and an
+     unset NODE_ENV refuse to sign or accept cookies. */
+  if (process.env.NODE_ENV === "development") {
     return new TextEncoder().encode("local-dev-only-secret-change-me-0000000000");
   }
-  return new TextEncoder().encode(value);
+  throw new Error("SESSION_SECRET is not set");
 }
 
 export async function signSession(claims: SessionClaims) {

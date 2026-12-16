@@ -18,3 +18,7 @@ Show sources, offer undo, default to review for high-stakes actions, and let pow
 ## Measure with humility
 
 Example metrics in this template are labeled as such. In real work I partner on analytics early and treat numbers as conversation starters, not report cards.
+
+## What I'd defend
+
+If you're building the wrong thing, it doesn't matter how beautiful it is. I'd rather ship a plain flow that does the job than a polished one that doesn't.

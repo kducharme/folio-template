@@ -1,3 +1,4 @@
+<!-- GENERATED from skills/personalize/SKILL.md. Edit that file, then run npm run sync-skills. -->
 ---
 name: personalize
 description: Interview the portfolio owner and rewrite content/ and knowledge files for their bio, companies, projects, and metrics (starter placeholder Alex Rivera).

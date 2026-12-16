@@ -22,19 +22,27 @@ export async function listViews(visitorId: string, project: string): Promise<Sav
   return rows.map((r) => ({ id: r.id, title: r.title, prompt: r.prompt, blocks: r.blocks as Block[] }));
 }
 
-export async function createView(visitorId: string, project: string, prompt: string) {
+export async function createView(visitorId: string, project: string, prompt: string, ipHash: string | null = null) {
   const db = await getDb();
+  const since = new Date(Date.now() - 86_400_000);
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(schema.caseViews)
-    .where(and(eq(schema.caseViews.visitorId, visitorId), gt(schema.caseViews.createdAt, new Date(Date.now() - 86_400_000))));
+    .where(and(eq(schema.caseViews.visitorId, visitorId), gt(schema.caseViews.createdAt, since)));
   if (Number(n) >= VIEWS_PER_DAY) return { error: "That's the limit on new views for today." } as const;
+  if (ipHash) {
+    const [{ n: fromNetwork }] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(schema.events)
+      .where(and(eq(schema.events.type, "view_composed"), sql`${schema.events.data}->>'ipHash' = ${ipHash}`, gt(schema.events.createdAt, since)));
+    if (Number(fromNetwork) >= VIEWS_PER_DAY) return { error: "That's the limit on new views for today." } as const;
+  }
   const view = await composeView(project, prompt);
   const [row] = await db
     .insert(schema.caseViews)
     .values({ visitorId, project, prompt, title: view.title, blocks: view.blocks })
     .returning({ id: schema.caseViews.id });
-  await db.insert(schema.events).values({ visitorId, type: "view_composed", data: { project, prompt, title: view.title } });
+  await db.insert(schema.events).values({ visitorId, type: "view_composed", data: { project, prompt, title: view.title, ipHash } });
   return { view: { id: row.id, title: view.title, prompt, blocks: view.blocks } satisfies SavedView } as const;
 }
 

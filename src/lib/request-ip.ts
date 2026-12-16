@@ -14,7 +14,8 @@ export async function requestIp(): Promise<string | null> {
  *  per-IP limits still work, but the address can't be read back. */
 export function hashIp(ip: string | null): string | null {
   if (!ip) return null;
-  const key = process.env.SESSION_SECRET || "local-dev-only-secret";
+  const key = process.env.SESSION_SECRET?.trim() || (process.env.NODE_ENV === "development" ? "local-dev-only-secret" : "");
+  if (!key) return null;
   return createHmac("sha256", key).update(`ip:${ip}`).digest("base64url").slice(0, 22);
 }
 

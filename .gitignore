@@ -43,6 +43,11 @@ next-env.d.ts
 # local dev database (PGlite)
 /.data
 
+# setup progress and company research (may name people and postings)
+/.folio/
+/research/*
+!/research/README.md
+
 # allow the example env file
 !.env.example
 

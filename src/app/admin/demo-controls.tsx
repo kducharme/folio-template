@@ -32,7 +32,7 @@ export function DemoControls({ company, role }: { company: string; role: string 
         </div>
         <p className="kit-small text-muted-foreground">
           When another invite at that company has a research package, the demo gets a copy. Otherwise it starts without
-          one until your assistant sends one. Switching also resets the inbox.
+          one until your assistant sends one. Switching also resets the conversation.
         </p>
         <Note state={state} />
       </form>
@@ -43,7 +43,7 @@ export function DemoControls({ company, role }: { company: string; role: string 
           onClick={() => start(async () => setReset(await resetDemoInbox()))}
         >
           <ArrowCounterClockwise aria-hidden />
-          {resetting ? "Resetting…" : "Reset inbox"}
+          {resetting ? "Resetting…" : "Reset conversation"}
         </Button>
         <Note state={reset} />
       </div>

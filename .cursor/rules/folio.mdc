@@ -1,0 +1,6 @@
+---
+description: Folio starter. Read AGENTS.md before changing the app.
+alwaysApply: true
+---
+
+Read `AGENTS.md`. When the person wants their portfolio set up, follow `skills/folio-setup/SKILL.md`. Never print secrets, passwords, or API keys back to them, and never commit `.env*`.

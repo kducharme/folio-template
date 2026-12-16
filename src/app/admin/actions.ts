@@ -81,7 +81,7 @@ export async function resetDemoInbox(): Promise<DemoState> {
   const r = await resetDemo();
   revalidatePath("/admin");
   if (!r) return { error: "There's no demo account yet." };
-  return { note: r.visitors ? "Inbox reset: sign in again for a first visit." : "Nothing to reset: the demo hasn't signed in yet." };
+  return { note: r.visitors ? "Conversation reset: sign in again for a first visit." : "Nothing to reset: the demo hasn't signed in yet." };
 }
 
 export async function switchDemoScenario(_prev: DemoState, data: FormData): Promise<DemoState> {
@@ -93,9 +93,9 @@ export async function switchDemoScenario(_prev: DemoState, data: FormData): Prom
   revalidatePath("/admin");
   if (!r) return { error: NO_PASSWORD };
   if (r.seed.seeded === "copied") {
-    return { note: `Now ${company}${role ? `, ${role}` : ""}: research copied from another ${r.seed.from} invite, and the inbox is reset.` };
+    return { note: `Now ${company}${role ? `, ${role}` : ""}: research copied from another ${r.seed.from} invite, and the conversation is reset.` };
   }
   return {
-    note: `Now ${company}${role ? `, ${role}` : ""}, with no research yet: send a package to the demo's invite (PATCH /api/agent/invites/:id/research) to personalize it. The inbox is reset.`,
+    note: `Now ${company}${role ? `, ${role}` : ""}, with no research yet: send a package to the demo's invite (PATCH /api/agent/invites/:id/research) to personalize it. The conversation is reset.`,
   };
 }

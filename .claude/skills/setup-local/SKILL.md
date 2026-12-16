@@ -1,3 +1,4 @@
+<!-- GENERATED from skills/setup-local/SKILL.md. Edit that file, then run npm run sync-skills. -->
 ---
 name: setup-local
 description: Install dependencies, configure .env.local, run database migrations, start the dev server, and verify Folio runs locally.
@@ -17,7 +18,7 @@ Clone from `https://github.com/kducharme/folio-template` if the tree is not alre
 4. For local invite links, set `SITE_URL=http://localhost:3100` in `.env.local`.
 5. Optional: `DEMO_INVITE_PASSWORD` then `npm run seed:demo` (may fail if dev server holds PGlite — use admin UI instead).
 6. `npm run build` once (catches content/YAML issues; generates Next route types), or go straight to `npm run dev -- -p 3100`.
-7. With `OPEN_DEMO=true`, open `/demo` for a passwordless walkthrough, or sign in at `/login` with password `portfolio`.
+7. Sign in at `/login`. In development, with passwords unset, visitor password is `portfolio` and admin is `admin`. Leave `OPEN_DEMO` unset unless the owner wants a public passwordless demo and has an Anthropic spending cap.
 8. `npm run verify` (add `--no-http` if the server is not up yet).
 
 ## Local defaults (development, passwords unset)

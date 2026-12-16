@@ -1,6 +1,27 @@
 # Folio — agent guide
 
-Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and follow a plan-guided inbox. Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
+**Start here.** If the person wants their own portfolio, they can say **“set up my folio.”** Follow `skills/folio-setup/SKILL.md` with them. Do not skip ahead, do not print secrets, and resume from `.folio/setup-state.json` when it exists.
+
+Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and talk in one continuous chat guided by a plan (introduction, agent work, projects, close). Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
+
+## Skills
+
+Canonical copies are in `skills/`. `.cursor/skills/` and `.claude/skills/` are generated. Edit `skills/`, then run `npm run sync-skills`.
+
+| Skill | When |
+| --- | --- |
+| `folio-setup` | First-time setup, from zero to a live site, with the person in the loop |
+| `personalize` | Rewrite `content/` from their resume, links, or notes. No invented metrics |
+| `add-case-study` | Add one project page with valid frontmatter |
+| `deploy-vercel` | New Vercel project, Neon, env vars. Never someone else's project |
+| `research-company` | Public research for one company and role, cited, saved under `research/` |
+| `create-tailored-invite` | `POST /api/agent/invites` with that research package. Password shown once |
+| `create-invite` | A plain invite when there is nothing to research. Points at the two skills above |
+| `track-applications` | Read the job list and activity report. Follow-ups go in the research notes |
+| `setup-local` | Install, env file, dev server |
+| `troubleshoot` | Local and Vercel failures |
+
+`GROK.md` is the short page for an agent that only has a pasted prompt. `CLAUDE.md` points Claude Code here.
 
 This repo targets **Next.js 16**. APIs and conventions may differ from older Next versions. Before using unfamiliar framework APIs, read the guides under `node_modules/next/dist/docs/` (from this directory). Heed deprecation notices there.
 
@@ -22,7 +43,7 @@ This repo targets **Next.js 16**. APIs and conventions may differ from older Nex
 | Invites | `src/lib/invites.ts`, `src/lib/demo.ts` | Personal links, demo account |
 | Middleware gate | `src/proxy.ts` | Session cookies; public login and API exceptions |
 
-**Data flow:** `content/` is read into the agent each turn. Visitor actions, chat, and inbox state persist in Postgres (Neon in production, PGlite in `.data/` when `DATABASE_URL` is unset locally).
+**Data flow:** `content/` is read into the agent each turn. Visitor actions and the conversation persist in Postgres (Neon in production, PGlite in `.data/` when `DATABASE_URL` is unset locally).
 
 ---
 
@@ -55,7 +76,7 @@ Full list and comments: **`.env.example`**. Critical variables:
 | `ADMIN_PASSWORD` | Production | `/admin` password (same hashing); local default `admin` if unset in dev |
 | `ANTHROPIC_API_KEY` | Production agent | Claude via AI SDK |
 | `SITE_URL` | Production + invite links | Absolute origin for `/i/<slug>` links (e.g. `https://you.vercel.app`) |
-| `OPEN_DEMO` | Optional | `true` → passwordless demo via `/demo` when route is enabled |
+| `OPEN_DEMO` | Optional, off by default | `true` → passwordless `/demo`. Each visit is its own visitor. Set an Anthropic spending cap first. |
 | `DEMO_INVITE_PASSWORD` | Optional | Password for the persistent demo invite; synced on use |
 | `REPORT_API_TOKEN` | Machine API | Bearer token for `/api/agent/*`; unset → 401 |
 | `CRON_SECRET` | Production cron | Bearer for `/api/cron/learnings` (see `vercel.json`) |
@@ -88,6 +109,7 @@ npm run dev -- -p 3100
 | `npm run seed:demo` | Demo invite when `DEMO_INVITE_PASSWORD` is set |
 | `npm run db:migrate` | Run Drizzle migrations |
 | `npm run hash-password` | Hash for `PORTFOLIO_PASSWORD` / `ADMIN_PASSWORD` |
+| `npm run sync-skills` | Copy `skills/` into `.cursor/skills` and `.claude/skills` |
 | `npm run typecheck` / `npm run lint` / `npm test` | Quality gates |
 
 Default local sign-in: visitor `portfolio`, admin `admin` (when env passwords unset in development).
@@ -113,7 +135,10 @@ Use skill **deploy-vercel** for step-by-step agent behavior.
 - **Invite URLs:** Set `SITE_URL` before sharing links; otherwise links fall back to `http://localhost:3000`.
 - **Hashed passwords:** Production must use `scrypt:` hashes from `npm run hash-password`, not plain text in Vercel env.
 - **Media paths:** Case study images belong in `content/media/`, referenced in frontmatter `visuals`, not in `public/`.
-- **Machine API:** Requires `REPORT_API_TOKEN`; no CORS — intended for server-side assistants only.
+- **Machine API:** Requires `REPORT_API_TOKEN`; no CORS — intended for server-side assistants only. Unset means 401.
+- **Fail closed:** `portfolio` / `admin` and the dev session-signing key apply only when `NODE_ENV=development`. Production with `SESSION_SECRET`, `CRON_SECRET`, or `REPORT_API_TOKEN` unset denies those doors.
+- **OPEN_DEMO:** Off unless set. It does not grant admin, other invites, or the machine API. It does let strangers chat and spend `ANTHROPIC_API_KEY` up to `CHAT_LIMIT_*` (see README Security). Tell the owner to set a provider spending cap.
+- **Webhooks:** `ACCESS_REQUEST_WEBHOOK_URL` must be public https. The app will not call private or metadata hosts.
 - **Preview vs production DB:** Migrations skipped on preview when not isolated — do not assume preview has its own schema until `PREVIEW_DATABASE_ISOLATED=true`.
 
 ---
@@ -133,13 +158,13 @@ Names: `setup-local`, `personalize`, `add-case-study`, `deploy-vercel`, `create-
 
 Follow in order. **Ask the human only** for secrets you cannot invent (API keys, chosen passwords, production domain decisions).
 
-1. **Clone** `https://github.com/kducharme/folio-template` and **read** this file and `.env.example`.
+1. **If a person is present,** follow `skills/folio-setup/SKILL.md` instead of improvising. Otherwise clone `https://github.com/kducharme/folio-template` and **read** this file and `.env.example`.
 2. **Run** `npm install`.
 3. **Run** `npm run setup` — creates `.env.local`, generates `SESSION_SECRET` if empty, runs Neon migrate when `DATABASE_URL` is set. Does not overwrite existing secrets.
 4. **Ask the human** for `ANTHROPIC_API_KEY` when they want API-backed chat (required for production-like agent behavior).
 5. **Ask the human** for desired `ADMIN_PASSWORD` and `PORTFOLIO_PASSWORD`; run `npm run hash-password` and write hashes into `.env.local` (or use dev defaults locally only).
 6. **Set** `SITE_URL` to `http://localhost:3100` (or their chosen port) for local invite testing.
-7. **Optional:** `DEMO_INVITE_PASSWORD` + `npm run seed:demo`, or keep `OPEN_DEMO=true` (default in `.env.example`) for passwordless `/demo`.
+7. **Optional:** `DEMO_INVITE_PASSWORD` + `npm run seed:demo` for the admin demo account. Leave `OPEN_DEMO` unset unless the owner wants a public passwordless `/demo` and has set an Anthropic spending cap.
 8. **Run** `npm run build` once (or `npm run dev`) so Next generates route types, then `npm run dev -- -p 3100` and `npm run verify`.
 9. **Personalize** with skill `personalize` — rewrite `content/about.md`, companies, projects, knowledge for the owner (starter: Alex Rivera → real name).
 10. **Before deploy:** `npm run verify -- --production`, confirm Vercel project name env vars, run skill `deploy-vercel`.
@@ -148,4 +173,22 @@ Follow in order. **Ask the human only** for secrets you cannot invent (API keys,
 
 ## Machine API (summary)
 
-`Authorization: Bearer $REPORT_API_TOKEN` on all `/api/agent/*` routes. Key flows: `POST /api/agent/invites` (create lead + invite), `GET /api/agent/invites`, `GET /api/agent/report`, access-request approve/deny. See `README.md` for payload shapes and skill `create-invite`.
+`Authorization: Bearer $REPORT_API_TOKEN` on all `/api/agent/*` routes. Key flows: `POST /api/agent/invites` (create lead + invite, with an optional `research` package), `GET /api/agent/invites`, `GET /api/agent/jobs`, `GET /api/agent/report`, access-request approve/deny. Schema: `src/lib/lead-intake.ts` (`inviteBody`) and `src/lib/research/package.ts` (`researchInput`). Skills: `create-tailored-invite`, `create-invite`, `track-applications`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

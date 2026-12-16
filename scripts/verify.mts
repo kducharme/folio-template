@@ -51,13 +51,22 @@ if (production) {
   }
 }
 
-if (env("OPEN_DEMO")?.toLowerCase() === "true") {
-  console.log("OPEN_DEMO=true: /demo provides passwordless demo access when the route is enabled.");
-  if (!env("DEMO_INVITE_PASSWORD")) {
-    issues.push({
-      level: "warn",
-      message: "OPEN_DEMO is on but DEMO_INVITE_PASSWORD is unset; demo invite DB row may still be created on first /demo visit.",
-    });
+if (env("OPEN_DEMO")?.toLowerCase() === "true" || env("OPEN_DEMO") === "1") {
+  issues.push({
+    level: "warn",
+    message:
+      "OPEN_DEMO is on: /demo signs anyone in as a visitor and chat can spend ANTHROPIC_API_KEY up to the chat limits. Set a spending cap on that key.",
+  });
+}
+if (production) {
+  for (const name of ["PORTFOLIO_PASSWORD", "ADMIN_PASSWORD"]) {
+    const value = env(name);
+    if (value && !value.startsWith("scrypt:")) {
+      issues.push({
+        level: "warn",
+        message: `${name} is not an scrypt: hash. Run npm run hash-password and store the hash, not the password.`,
+      });
+    }
   }
 }
 

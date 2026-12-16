@@ -1,3 +1,4 @@
+<!-- GENERATED from skills/deploy-vercel/SKILL.md. Edit that file, then run npm run sync-skills. -->
 ---
 name: deploy-vercel
 description: Create a new Vercel project, configure env vars and Neon, migrate, deploy, and verify login, invites, and chat — never overwrite someone else's production portfolio.

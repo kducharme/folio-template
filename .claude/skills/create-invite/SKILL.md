@@ -1,54 +1,40 @@
+<!-- GENERATED from skills/create-invite/SKILL.md. Edit that file, then run npm run sync-skills. -->
 ---
 name: create-invite
-description: Create a personal invite via /admin or the /api/agent machine API, including passwords, slugs, and SITE_URL share links.
+description: Create a Folio invite. Prefer a researched, tailored invite. A plain invite is the fallback when there is no company to research.
 ---
 
 # Create an invite
 
-Personal invites give a visitor `/i/<slug>` and a unique password (three words + two digits). Set **`SITE_URL`** so printed links are correct.
+For a real company and role, do **not** start here.
 
-## Option A — Admin UI
+1. `skills/research-company/SKILL.md`
+2. `skills/create-tailored-invite/SKILL.md`
 
-1. Sign in at `/admin/login`
-2. Use the invites / leads UI to create a visitor
-3. Copy the personal link and password from the UI
-4. Share: `{SITE_URL}/i/<slug>` + password out of band
+That path attaches the research package, picks case studies, and returns the one-time password.
 
-## Option B — Machine API
+Use this skill only when they want a link with no company research (a friend, a generic share).
 
-Requires `REPORT_API_TOKEN` in the deployment.
+## Plain invite
 
-```bash
-BASE="$SITE_URL"
-AUTH="Authorization: Bearer $REPORT_API_TOKEN"
+`POST {SITE_URL}/api/agent/invites` with `Authorization: Bearer $REPORT_API_TOKEN`.
 
-curl -s -X POST "$BASE/api/agent/invites" \
-  -H "$AUTH" -H 'content-type: application/json' \
-  -d '{
-    "name": "Jane Doe",
-    "company": "Acme",
-    "role": "Staff Product Designer",
-    "email": "jane@acme.com"
-  }'
+```json
+{
+  "name": "Jane Doe",
+  "company": "Acme",
+  "role": "Staff Product Designer",
+  "email": "jane@example.com",
+  "source": "referral"
+}
 ```
 
-Response includes `url`, `password`, `slug`, `inviteId`. Password is shown **once**.
+The `201` body includes `url` and `password`. The password is shown once. Do not store it in the repo or print the bearer token.
 
-Other useful routes:
+`GET /api/agent/invites` lists invites. `POST /api/agent/invites/:id/revoke` revokes one. `POST /api/agent/access-requests/:id/approve` approves a request-access row.
 
-- `GET /api/agent/invites` — list
-- `POST /api/agent/invites/:id/revoke` — revoke
-- `POST /api/agent/access-requests/:id/approve` — from access request
+Set `SITE_URL` before you share a link. Locally that is `http://localhost:3100`.
 
-Full payloads: `README.md` and `AGENTS.md`.
+They can also create a link while signed in at `/admin`.
 
-## Demo invite
-
-- Set `DEMO_INVITE_PASSWORD` → `npm run seed:demo` or create in **Demo account** on `/admin`
-- `OPEN_DEMO=true` enables passwordless `/demo` when the route is present (starter)
-
-## Checklist
-
-- [ ] `SITE_URL` matches deployment
-- [ ] Invite not expired/revoked
-- [ ] Research package optional (`research` on POST) for tailored inbox
+After the invite exists, `skills/track-applications/SKILL.md` can read the job it created.

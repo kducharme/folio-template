@@ -100,7 +100,7 @@ export function Conversation({
 }: {
   variant?: "page" | "side";
   onClose?: () => void;
-  /** On Home, the inbox item's header above the thread. */
+  /** On Home, the title above the thread. */
   header?: ReactNode;
 }) {
   const {
@@ -118,7 +118,6 @@ export function Conversation({
     citation,
     cite,
     openCaseStudy,
-    activeItem,
     designer,
     agentLabel,
   } = useConversation();
@@ -267,7 +266,7 @@ export function Conversation({
         >
           {side ? (
             <header className="flex h-12 shrink-0 items-center gap-2 border-b pr-4 pl-6">
-              <span className="body-sm-semibold min-w-0 flex-1 truncate">{activeItem?.title ?? agentLabel}</span>
+              <span className="body-sm-semibold min-w-0 flex-1 truncate">{agentLabel}</span>
               <button
                 type="button"
                 aria-label="Close chat"

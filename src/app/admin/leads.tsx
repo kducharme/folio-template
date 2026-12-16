@@ -6,17 +6,16 @@ import { Pill } from "@/components/ds/pill";
 import { getDb, schema } from "@/lib/db";
 import type { Invite } from "@/lib/db/schema";
 import { inviteStatus } from "@/lib/invites";
-import { plannedItems } from "@/lib/inbox";
 import { MIN_CONFIDENCE, type Research } from "@/lib/research/package";
 import { researchFor } from "@/lib/research/store";
 
-import { FindingRow, RegenerateInbox } from "./lead-controls";
+import { FindingRow } from "./lead-controls";
 
 /* ── Leads ────────────────────────────────────────────────────────────────────
    Every invite with the research package behind it: what it says about the
    role, the company and the people (each finding with its source and
    confidence, editable or deletable), what to emphasize and avoid, the
-   three inbox items it writes, and a button to write their inbox again.
+   and the conversation plan visitors follow.
    ─────────────────────────────────────────────────────────────────────────── */
 
 const when = (d: Date | string | null) =>
@@ -40,7 +39,7 @@ export async function Leads({ origin }: { origin: string }) {
 
 function Lead({ invite, research, origin }: { invite: Invite; research: Research | null; origin: string }) {
   const status = inviteStatus(invite);
-  const plan = plannedItems(invite, invite, research);
+  const steps = research?.plan ?? [];
   return (
     <details className="group border-border/60 border-b last:border-b-0">
       <summary className="hover:bg-muted/50 flex cursor-pointer list-none items-center gap-4 rounded-md px-2 py-3 [&::-webkit-details-marker]:hidden">
@@ -103,15 +102,15 @@ function Lead({ invite, research, origin }: { invite: Invite; research: Research
           </>
         ) : (
           <p className="kit-small text-muted-foreground">
-            No research yet. Their Why the designer item uses the default copy until your assistant sends a package (PATCH
-            /api/agent/invites/{invite.id}/research).
+            No research yet. Visitors follow the default plan (introduction, agent work, projects, close) until your
+            assistant sends a package (PATCH /api/agent/invites/{invite.id}/research).
           </p>
         )}
-        <List
-          label="Their inbox"
-          items={plan.map((p) => `${p.title}: ${p.preview}${p.source === "research" ? " (written by your assistant)" : ""}`)}
-        />
-        <RegenerateInbox inviteId={invite.id} />
+        {steps.length ? (
+          <List label="Conversation plan" items={steps.map((step) => `${step.title}: ${step.goal}`)} />
+        ) : (
+          <p className="kit-small text-muted-foreground">Default plan: introduction, agent work, projects, close.</p>
+        )}
       </div>
     </details>
   );
