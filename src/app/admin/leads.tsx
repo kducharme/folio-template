@@ -65,7 +65,12 @@ function Lead({ invite, research, origin }: { invite: Invite; research: Research
       </summary>
       <div className="flex flex-col gap-6 pb-6 pl-8">
         <p className="kit-small text-muted-foreground flex flex-wrap gap-x-2">
-          {invite.slug ? <TextLink href={`/i/${invite.slug}`} className="kit-small">{`${origin}/i/${invite.slug}`}</TextLink> : null}
+          {invite.slug ? (
+            <span>
+              <TextLink href={`/i/${invite.slug}`} className="kit-small">{`${origin}/i/${invite.slug}`}</TextLink>
+              <span> · the page. The one-click link, with the key, was shown once when this invite was created.</span>
+            </span>
+          ) : null}
           {invite.source ? <span>· came in as {invite.source.replace(/_/g, " ")}</span> : null}
           {invite.jobPostingUrl ? (
             <span>

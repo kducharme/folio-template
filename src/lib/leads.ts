@@ -5,6 +5,7 @@ import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { atomically, getDb, schema } from "@/lib/db";
 import { plannedItems } from "@/lib/inbox";
 import { hashInvitePassword, makeInvitePassword, makeInviteSlug, personalUrl } from "@/lib/invites";
+import { magicInviteUrl } from "@/lib/magic-link";
 import type { Research } from "@/lib/research/package";
 
 /* ── A lead, created whole ────────────────────────────────────────────────────
@@ -45,6 +46,8 @@ export type Lead = {
   companyId: string | null;
   slug: string;
   url: string;
+  /** Personal page with the password in the fragment. The link to send. */
+  magicUrl: string;
   password: string;
 };
 
@@ -203,6 +206,7 @@ export async function createLead(input: LeadInput): Promise<Lead> {
       companyId: ids.company,
       slug,
       url: personalUrl(slug)!,
+      magicUrl: magicInviteUrl(personalUrl(slug)!, password),
       password,
     };
   }

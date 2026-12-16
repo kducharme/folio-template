@@ -2,7 +2,7 @@
 
 **Start here.** If the person wants their own portfolio, they can say **“set up my folio.”** Follow `skills/folio-setup/SKILL.md` with them. Do not skip ahead, do not print secrets, and resume from `.folio/setup-state.json` when it exists.
 
-Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and talk in one continuous chat guided by a plan (introduction, agent work, projects, close). Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
+Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and talk in one continuous chat guided by a plan (introduction, agent work, projects, close). The link to share is `/i/<slug>#k=<password>`: the fragment fills the password on the welcome page, the visitor taps Sign in, and the browser never sends the fragment. The page without the key still works if they type the password. Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
 
 ## Skills
 
@@ -176,7 +176,7 @@ Follow in order. **Ask the human only** for secrets you cannot invent (API keys,
 
 ## Machine API (summary)
 
-`Authorization: Bearer $REPORT_API_TOKEN` on all `/api/agent/*` routes. Key flows: `POST /api/agent/invites` (create lead + invite, with an optional `research` package), `GET /api/agent/invites`, `GET /api/agent/jobs`, `GET /api/agent/report`, access-request approve/deny. Schema: `src/lib/lead-intake.ts` (`inviteBody`) and `src/lib/research/package.ts` (`researchInput`). Skills: `create-tailored-invite`, `create-invite`, `track-applications`.
+`Authorization: Bearer $REPORT_API_TOKEN` on all `/api/agent/*` routes. Key flows: `POST /api/agent/invites` (create lead + invite, with an optional `research` package), `GET /api/agent/invites`, `GET /api/agent/jobs`, `GET /api/agent/report`, access-request approve/deny. A create or approve response includes `magicUrl` (the link to send), plus `url` and `password` if they want the visitor to type it. Schema: `src/lib/lead-intake.ts` (`inviteBody`) and `src/lib/research/package.ts` (`researchInput`). Skills: `create-tailored-invite`, `create-invite`, `track-applications`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

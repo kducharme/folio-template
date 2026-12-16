@@ -6,11 +6,12 @@ import { headers } from "next/headers";
 import { approveAccessRequest, denyAccessRequest } from "@/lib/access-requests";
 import { isAdmin } from "@/lib/auth/session";
 import { finishLead } from "@/lib/lead-intake";
+import { magicInviteUrl } from "@/lib/magic-link";
 
 /* Approve and deny from /admin: the same logic as the machine API
    (lib/access-requests). Each action re-checks the admin cookie. */
 
-export type Approval = { name: string; url: string; password: string } | { error: string };
+export type Approval = { name: string; url: string; magicUrl: string; password: string } | { error: string };
 
 export async function approveRequest(id: string): Promise<Approval> {
   if (!(await isAdmin())) return { error: "Not authorized" };
@@ -22,7 +23,8 @@ export async function approveRequest(id: string): Promise<Approval> {
   await finishLead(lead.inviteId, null);
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-  return { name: r.request.name, url: `${origin}/i/${lead.slug}`, password: lead.password };
+  const url = `${origin}/i/${lead.slug}`;
+  return { name: r.request.name, url, magicUrl: magicInviteUrl(url, lead.password), password: lead.password };
 }
 
 export async function denyRequest(id: string): Promise<{ error?: string }> {

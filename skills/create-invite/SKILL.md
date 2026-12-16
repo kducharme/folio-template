@@ -10,7 +10,7 @@ For a real company and role, do **not** start here.
 1. `skills/research-company/SKILL.md`
 2. `skills/create-tailored-invite/SKILL.md`
 
-That path attaches the research package, picks case studies, and returns the one-time password.
+That path attaches the research package, picks case studies, and returns a one-click link. The password is in the fragment and is shown once.
 
 Use this skill only when they want a link with no company research (a friend, a generic share).
 
@@ -28,7 +28,7 @@ Use this skill only when they want a link with no company research (a friend, a 
 }
 ```
 
-The `201` body includes `url` and `password`. The password is shown once. Do not store it in the repo or print the bearer token.
+The `201` body includes `magicUrl`, `url`, and `password`. Send `magicUrl`. The welcome page fills the password and the visitor taps Sign in. `url` plus `password` is there if they should type it instead. The password is shown once. Do not store it, or `magicUrl`, in the repo, and do not print the bearer token.
 
 `GET /api/agent/invites` lists invites. `POST /api/agent/invites/:id/revoke` revokes one. `POST /api/agent/access-requests/:id/approve` approves a request-access row.
 

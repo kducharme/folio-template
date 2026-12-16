@@ -67,6 +67,9 @@ const aboutMeta = z.object({
   title: z.string(),
   location: z.string().optional(),
   contact: z.record(z.string(), z.string()).default({}),
+  /** The owner's own mark, a path in /public or an http(s) URL.
+   *  Unset means the sign-in page shows a company logo on its own. */
+  logo: z.string().optional(),
 });
 
 export type About = z.infer<typeof aboutMeta> & { sections: ProjectSection[]; raw: string };

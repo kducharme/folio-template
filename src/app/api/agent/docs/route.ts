@@ -141,7 +141,8 @@ export async function GET(request: Request) {
           status: 201,
           body: {
             inviteId: "uuid",
-            url: "Personal link URL",
+            magicUrl: "One-click link. The password is in the fragment (#k=). Share this.",
+            url: "Personal page without the key. They type the password.",
             password: "Readable password (shown only once)",
             slug: "Link slug",
             visitorId: "uuid",

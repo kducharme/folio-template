@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, WarningCircle } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ds/buttons";
 import { Field } from "@/components/ds/field";
 
 import Link from "next/link";
+
+import { passwordFromHash } from "@/lib/magic-link";
 
 import { login, type LoginField, type LoginState } from "./actions";
 import { PREVIEW_ASK_EVENT } from "./agent-preview";
@@ -56,10 +58,28 @@ export function LoginForm({
 }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
   const [errors, setErrors] = useState<Errors>({});
+  const [filledFromLink, setFilledFromLink] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const refInput = useRef<HTMLInputElement>(null);
   const askInput = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const v = { ...defaults, ...state.values };
+
+  /* A shared link can put the password in the fragment (#k=). Read it,
+     fill the field, and drop the fragment before the page is painted.
+     A key that is not an invite password leaves the field empty. */
+  useLayoutEffect(() => {
+    if (!slug) return;
+    const key = passwordFromHash(window.location.hash);
+    if (window.location.hash) {
+      const path = window.location.pathname + window.location.search;
+      window.history.replaceState(window.history.state, "", path);
+    }
+    if (key && passwordRef.current && !passwordRef.current.value) {
+      passwordRef.current.value = key;
+      setFilledFromLink(true);
+    }
+  }, [slug]);
 
   /* A question asked in the preview beside the form: carried through
      sign-in, so the chat opens by answering it. */
@@ -111,12 +131,13 @@ export function LoginForm({
         onInput={clear("name")}
       />
       <Field
+        ref={passwordRef}
         label="Access password"
         name="password"
         type="password"
         autoComplete="current-password"
-        autoFocus={!!defaults.name}
-        hint={code ? "Filled in from your link." : "It came with the link I sent you."}
+        autoFocus={!slug && !!defaults.name}
+        hint={filledFromLink || code ? "Filled in from your link." : "It came with the link I sent you."}
         defaultValue={code}
         error={errors.password}
         onInput={clear("password")}

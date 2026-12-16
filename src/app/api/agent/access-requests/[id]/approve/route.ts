@@ -8,8 +8,9 @@ import { accept } from "@/lib/research/package";
 /* Approves a pending access request: their lead is created from what they
    wrote (lib/leads), with anything in the body added (company, role,
    jobUrl, jobDescription, notes, compRange, a research package). Returns
-   the link and password, the only time the password exists in plain text;
-   the owner's assistant sends the email. Bearer REPORT_API_TOKEN. */
+   the one-click link (`magicUrl`) and, beside it, the page and password.
+   This is the only time the password exists in plain text; the owner's
+   assistant sends the email. Bearer REPORT_API_TOKEN. */
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -57,6 +58,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/agent/acces
     inviteId: lead.inviteId,
     jobId: lead.jobId,
     slug: lead.slug,
+    magicUrl: lead.magicUrl,
     url: lead.url,
     password: lead.password,
     visitorId: lead.visitorId,

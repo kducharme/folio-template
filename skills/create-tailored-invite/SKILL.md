@@ -30,7 +30,7 @@ Build this URL and give it to them. They must already be signed in as admin (or 
 
 URL-encode every value. Keep `welcome` and `notes` under 500 characters. The form drops control characters, rejects non-http URLs, and ignores project slugs that are not real case studies. The page is admin-only.
 
-Say: open this, fill anything still blank, click **Create invite**. The password appears once. Do not put the password in `research/` or in git.
+Say: open this, fill anything still blank, click **Create invite**. The result leads with a one-click link (`/i/<slug>#k=<password>`). They land on the welcome page with the password filled in and tap Sign in. The page and the password are shown underneath, once, for anyone who wants that extra step. Do not put the password in `research/` or in git.
 
 Use `POST /api/agent/invites` only when they explicitly want you to create the invite yourself and `REPORT_API_TOKEN` is already set. Read the token inside the command. Do not print it. If it is unset, use the link above instead of asking them to mint a token.
 
@@ -74,11 +74,12 @@ Locally, `SITE_URL` is `http://localhost:3100` and the dev server must be runnin
 
 ## Response
 
-`201` includes `url`, `password`, `slug`, `inviteId`, `jobId`, and `research.findings`. The password is shown **once**.
+`201` includes `magicUrl`, `url`, `password`, `slug`, `inviteId`, `jobId`, and `research.findings`. The password is shown **once**.
 
-- Tell the person the link and the password in the chat.
+- Tell the person `magicUrl`. That is the link to send. The welcome page fills the password from the fragment, and the visitor taps Sign in.
+- `url` and `password` are the secondary option: the page without the key, plus the password to type.
 - Say you will not repeat the password or store it.
-- Do not write the password into `research/`, the setup state file, a commit, or a log.
+- Do not write the password, or `magicUrl`, into `research/`, the setup state file, a commit, or a log.
 - If the API returns `422` and `rejected`, a visitor-facing field tripped the personal-details screen. Remove that wording and send again. Do not keep retrying a `401`.
 
 A practice payload that parses is `skills/create-tailored-invite/example-payload.json`. It is a fixture, not a real company. Prefer the person's approved `research/<slug>.json` for anyone they will actually email.

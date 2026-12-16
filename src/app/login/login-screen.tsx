@@ -1,5 +1,6 @@
-import { companyOf, getKnowledge, getProject, getProjects, isTodo } from "@/lib/content";
+import { companyOf, getAbout, getKnowledge, getProject, getProjects, isTodo } from "@/lib/content";
 import type { Teaser } from "@/lib/agent/invite-teaser";
+import { ownerMarkSrc } from "@/lib/magic-link";
 
 import { AgentPreview, type PreviewData, type ProjectInfo } from "./agent-preview";
 import { LoginForm, type LoginDefaults } from "./login-form";
@@ -47,6 +48,27 @@ function previewData(teaser: Teaser | null): PreviewData {
 const INTRO =
   "I built my portfolio as an app, with a working agent version of me inside it. Ask it anything, and it'll walk you through my work the way I would.";
 
+/** Company logo on its own, or the owner's mark beside it when they set one.
+ *  The template's cube is not a logo, so it is not shown. */
+function SignInLogos({ companyLogoUrl }: { companyLogoUrl?: string }) {
+  const company = ownerMarkSrc(companyLogoUrl);
+  const owner = ownerMarkSrc(getAbout().logo);
+  if (!company) return null;
+  return (
+    <div className="mb-2 flex items-center gap-3">
+      {owner ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={owner} alt="" className="h-8 w-auto object-contain" />
+          <span className="text-muted-foreground">×</span>
+        </>
+      ) : null}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={company} alt="Company logo" className="h-8 w-auto object-contain" />
+    </div>
+  );
+}
+
 export function LoginScreen({
   heading,
   intro = INTRO,
@@ -81,19 +103,7 @@ export function LoginScreen({
       <div className="flex items-center justify-center px-4 py-12 sm:px-8 md:min-h-0 md:overflow-y-auto md:px-12">
         <div className="w-full max-w-[400px]">
           <div className="mb-6 flex flex-col gap-2">
-            {companyLogoUrl && (
-              <div className="mb-2 flex items-center gap-3">
-                <svg className="h-8 w-auto text-foreground" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M20 5L5 12.5V27.5L20 35L35 27.5V12.5L20 5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M20 20V35" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  <path d="M20 20L5 12.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  <path d="M20 20L35 12.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                </svg>
-                <span className="text-muted-foreground">×</span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={companyLogoUrl} alt="Company logo" className="h-8 w-auto object-contain" />
-              </div>
-            )}
+            <SignInLogos companyLogoUrl={companyLogoUrl} />
             <h1 className="kit-h1">{heading}</h1>
             <p className="kit-p text-muted-foreground text-pretty">{intro}</p>
             {notice ? <p className="kit-small text-foreground bg-muted rounded-md px-3 py-2">{notice}</p> : null}

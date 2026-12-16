@@ -2,10 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Copy } from "@phosphor-icons/react";
-
 import { Button } from "@/components/ds/buttons";
 
+import { InviteShare } from "./invite-share";
 import { approveRequest, denyRequest, type Approval } from "./access-request-actions";
 
 /** Approve or deny a pending request. Approving shows their link and
@@ -18,23 +17,15 @@ export function AccessRequestButtons({ id }: { id: string }) {
 
   if (result && "password" in result) {
     return (
-      <div className="bg-accent-tint border-accent-tint-border flex flex-col gap-2 rounded-md border px-3 py-2">
-        <span className="kit-small text-muted-foreground">Approved. Send {result.name} their link and password (shown once).</span>
-        <span className="flex flex-wrap items-center gap-2">
-          <code className="text-[13px] leading-5 break-all">{result.url}</code>
-          <Button variant="ghost" size="xs" onClick={() => navigator.clipboard.writeText(result.url)}>
-            <Copy aria-hidden /> Copy link
-          </Button>
-        </span>
-        <span className="flex flex-wrap items-center gap-2">
-          <code className="text-[13px] leading-5">{result.password}</code>
-          <Button variant="ghost" size="xs" onClick={() => navigator.clipboard.writeText(result.password)}>
-            <Copy aria-hidden /> Copy password
-          </Button>
-          <Button variant="secondary" size="xs" className="ml-auto" onClick={() => router.refresh()}>
-            Done
-          </Button>
-        </span>
+      <div className="bg-accent-tint border-accent-tint-border flex min-w-0 flex-col gap-3 rounded-md border px-3 py-2">
+        <InviteShare
+          url={result.url}
+          password={result.password}
+          intro={`Approved. Send ${result.name} the one-click link (shown once).`}
+        />
+        <Button variant="secondary" size="xs" className="w-fit" onClick={() => router.refresh()}>
+          Done
+        </Button>
       </div>
     );
   }

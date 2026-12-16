@@ -12,13 +12,15 @@ import { isOpenDemo } from "@/lib/open-demo";
 import { LoginScreen } from "../../login/login-screen";
 import { RequestAccessScreen } from "../../request-access/request-access-screen";
 
-/* A personal link (/i/<20 random characters>): the sign-in page addressed to
-   one person, their name and details filled in and a teaser written for
-   them beside the form. They still type the password the designer sent, so a link
-   that travels further than its person isn't enough on its own; once
-   they're signed in, the link takes them straight in. A link that
-   doesn't open (unknown, revoked or expired) shows the Request Access page,
-   exactly as the bare domain does, so it never says whether it exists. */
+/* A personal link (/i/<slug>): the sign-in page addressed to one person,
+   their name and details filled in and a teaser written for them beside
+   the form. A link the owner shares can carry the password in the fragment
+   (#k=). The browser never sends a fragment, so the page reads it, fills
+   the password, and removes it. The visitor taps Sign in. Without that
+   key they type the password. Once they're signed in, the link takes them
+   straight in. A link that doesn't open (unknown, revoked or expired)
+   shows the Request Access page, exactly as the bare domain does, so it
+   never says whether it exists. */
 
 export const dynamic = "force-dynamic";
 /* The same title either way, for the same reason. */

@@ -10,9 +10,11 @@ import { accept } from "@/lib/research/package";
    invite with a unique link (/i/<slug>) and password, the company, job and
    contact records, and their inbox, written from the research package when
    there is one (lib/leads, lib/research). The plain password is returned
-   only here. The personal link's teaser is written before responding; the
-   opening of "Why the designer, for <company>" is prepared after.
-   GET lists every invite with its usage. Bearer REPORT_API_TOKEN
+   only here. `magicUrl` is the link to send: the password rides in the
+   fragment, the welcome page fills it in, and the visitor taps Sign in.
+   `url` is that page without the key. The personal link's teaser is written
+   before responding; the opening of "Why the designer, for <company>" is
+   prepared after. GET lists every invite with its usage. Bearer REPORT_API_TOKEN
    (lib/machine-api). */
 
 export const dynamic = "force-dynamic";
@@ -75,6 +77,7 @@ export async function POST(request: Request) {
     {
       inviteId: lead.inviteId,
       jobId: lead.jobId,
+      magicUrl: lead.magicUrl,
       url: lead.url,
       password: lead.password,
       slug: lead.slug,
@@ -86,8 +89,9 @@ export async function POST(request: Request) {
       email: d.email || null,
       role: d.role ?? d.roleTitle ?? null,
       expiresAt: expiresAt?.toISOString() ?? null,
-      /* Older names for the link, kept for existing callers. */
-      link: lead.url,
+      /* Older names for the link, kept for existing callers. `link` is the
+         one-click url; `loginUrl` is the shared sign-in page. */
+      link: lead.magicUrl,
       loginUrl: LOGIN_URL,
       research: research
         ? { findings: research.audience.length, screened: taken?.ok ? taken.screened : [], preparing: "the company-specific inbox opening, in the background" }

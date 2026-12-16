@@ -80,7 +80,7 @@ Optional later: `SITE_URL` for a custom domain, `OPEN_DEMO=true` (see [Security]
 ## Invites
 
 - **Shared password:** Visitors use `/login` with `PORTFOLIO_PASSWORD`.
-- **Personal links:** `/i/<random-slug>` — one person, plus the password shown once when you create it. Create one at `/admin/invites/new`. A coding agent that researched a company should hand you that page with the fields already filled in. The link admits that person. It does not unlock a separate lock on individual case studies. Everyone who is signed in sees the work.
+- **Personal links:** `/i/<random-slug>#k=<password>` — one person. The fragment fills the password on their welcome page, and they tap Sign in. The browser does not send the fragment. The password is shown once, when you create the invite at `/admin/invites/new`. The page without the key still works if they type the password. A coding agent that researched a company should hand you that page with the fields already filled in. The link admits that person. It does not unlock a separate lock on individual case studies. Everyone who is signed in sees the work.
 - **Access requests:** Visitors who land without a session see a request form; you approve in admin or via API.
 - **Demo:** Set `DEMO_INVITE_PASSWORD` and run `npm run seed:demo`, or use **Demo account** in `/admin`. `OPEN_DEMO` is off unless you set it. With `OPEN_DEMO=true`, `/demo` signs each visit in as its own visitor with no password.
 
