@@ -1,0 +1,78 @@
+{
+  "roleSummary": "Principal Product Designer at OnBoard, remote in the United States, reporting to the VP of Design and partnering with the Chief Product Officer. The role sets design direction for the board-governance platform and its AI suite, including agentic workflows, and owns onboarding and activation.",
+  "company": "OnBoard is board management software for directors, administrators, and executives. The public site describes meeting books, agendas, minutes, a governance library, and an AI assistant that answers from those records and cites its sources.",
+  "audience": [
+    {
+      "finding": "The Principal Product Designer reports to the VP of Design and partners with the Chief Product Officer, product managers, and engineering leaders.",
+      "sourceUrl": "https://job-boards.greenhouse.io/onboardmeetings/jobs/6270243004",
+      "confidence": 0.95
+    },
+    {
+      "finding": "The role sets the design vision for OnBoard's AI product suite, from in-context assistance to agentic workflows that complete multi-step governance tasks.",
+      "sourceUrl": "https://job-boards.greenhouse.io/onboardmeetings/jobs/6270243004",
+      "confidence": 0.95
+    },
+    {
+      "finding": "The posting asks for AI patterns that make output verifiable: source citations, confidence, human review and approval, editing, undo, and graceful failure.",
+      "sourceUrl": "https://job-boards.greenhouse.io/onboardmeetings/jobs/6270243004",
+      "confidence": 0.95
+    },
+    {
+      "finding": "The posting asks for product-led growth work: onboarding, activation, in-product adoption, and value that is visible across product tiers.",
+      "sourceUrl": "https://job-boards.greenhouse.io/onboardmeetings/jobs/6270243004",
+      "confidence": 0.95
+    },
+    {
+      "finding": "The posting lists the location as United States and, for US-based employees, fully remote work.",
+      "sourceUrl": "https://job-boards.greenhouse.io/onboardmeetings/jobs/6270243004",
+      "confidence": 0.95
+    },
+    {
+      "finding": "OnBoard's site describes AI Assist as answering from board books, resources, minutes, and meeting history, with sources attached to the answer.",
+      "sourceUrl": "https://www.onboardmeetings.com/",
+      "confidence": 0.9
+    },
+    {
+      "finding": "OnBoard's site says the product is used to prepare, annotate, and sign, and that director adoption is a product goal.",
+      "sourceUrl": "https://www.onboardmeetings.com/",
+      "confidence": 0.85
+    }
+  ],
+  "emphasis": [
+    "Lead with northstar-assistant: a guided coworker that shows its work and asks for review.",
+    "Then northstar-onboarding, as the onboarding and activation example.",
+    "Use meridian-insights only if they ask about data-heavy scanning."
+  ],
+  "avoid": [
+    "Do not present case-study metrics as real. They are labeled example.",
+    "Do not claim ten years, a coded design system, or AI-coding prototypes. The about page says about eight years.",
+    "Do not name a hiring manager. The posting does not."
+  ],
+  "tone": "Specific, first person, no hype.",
+  "plan": [
+    {
+      "id": "intro",
+      "title": "Hello",
+      "goal": "Who Alex is, in two sentences, aimed at a principal design role on a governance product."
+    },
+    {
+      "id": "agent-work",
+      "title": "Agent work",
+      "goal": "Northstar Assistant: show the work, ask for review, and connect that to verifiable AI.",
+      "projectSlugs": ["northstar-assistant"]
+    },
+    {
+      "id": "proof",
+      "title": "The work",
+      "goal": "Onboarding as the activation story, then Insights only if they want a data-heavy example.",
+      "projectSlugs": ["northstar-onboarding", "meridian-insights"]
+    },
+    {
+      "id": "close",
+      "title": "Close",
+      "goal": "Ask them to email alex@example.com. No scheduling link."
+    }
+  ],
+  "agentInstructions": "First person. This visitor is looking at a Principal Product Designer role at OnBoard: board governance software, an AI suite, and agentic workflows that need review. Lead with northstar-assistant, then northstar-onboarding. Mention meridian-insights only if they ask about dashboards or scanning data. Do not invent metrics or claim experience the about page does not state. Close by asking them to email alex@example.com. Do not offer a scheduling link.",
+  "companyLogoUrl": "https://s4-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/565/200/original/OnBoard_logo.png?1741714027"
+}
