@@ -10,10 +10,9 @@ import type { PlanProgress } from "@/lib/plan";
 import { cn } from "@/lib/utils";
 
 /* ── Continuous Chat Home ─────────────────────────────────────────────────────
-   The plan-guided experience: ONE continuous conversation with the agent,
-   guided by a personalized plan shown in a panel on the right. The agent
-   opens with a first-person intro, then follows the plan while adapting to
-   visitor questions. Steps are checked off automatically as they're covered.
+   One continuous conversation. The agent sits on the left; "Personalized for
+   you" sits on the right (a collapsible strip on a phone). The agent opens
+   with a first-person intro, then follows the plan while adapting to questions.
    ─────────────────────────────────────────────────────────────────────────── */
 
 export function ContinuousChatHome({ initialPlan }: { initialPlan: PlanProgress }) {
@@ -30,8 +29,8 @@ export function ContinuousChatHome({ initialPlan }: { initialPlan: PlanProgress 
   // For now, the plan is static and shown to guide the conversation
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1">
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
+      <div className="order-2 flex min-h-0 min-w-0 flex-1 flex-col md:order-1">
         <Conversation
           key="continuous"
           header={
@@ -41,7 +40,7 @@ export function ContinuousChatHome({ initialPlan }: { initialPlan: PlanProgress 
           }
         />
       </div>
-      <div className={cn("hidden md:flex", "w-[320px] shrink-0")}>
+      <div className={cn("order-1 w-full shrink-0 md:order-2 md:w-[320px]")}>
         <PlanPanel progress={plan} />
       </div>
     </div>

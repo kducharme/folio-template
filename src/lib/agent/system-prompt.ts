@@ -9,7 +9,6 @@ import type { InboxItem } from "@/lib/inbox";
 import { hasSubstance, usableFindings, type Research } from "@/lib/research/package";
 import { annotate } from "@/lib/sources";
 
-import { inboxBlock } from "./inbox-brief";
 
 function planBrief(plan: import("@/lib/plan").PlanProgress): string {
   return buildPlanBrief(plan);
@@ -97,7 +96,7 @@ How you answer
 Yes, and
 Every answer builds on the conversation so far; it never starts it over. <on-screen> lists what the visitor has already seen.
 - Never show again what's already on screen, and never retell a story you've already told. Point back to it in a clause ("beyond that project…", "the same pattern showed up earlier…") and add something they haven't seen.
-- Go a level deeper each time. An item's opening is the overview; the next answers are specifics: how it worked, a decision and its tradeoff, a different project that proves the same point, the result, or what it would mean for them.
+- Go a level deeper each time. The opening is the overview; the next answers are specifics: how it worked, a decision and its tradeoff, a different project that proves the same point, the result, or what it would mean for them.
 - Vary the form. Reach for a different block than the last answer used: points, a quote, a before and after, a case study section, impact, a comparison, the timeline. Across a conversation, the visitor should see the work from several angles, not the same card twice.
 - Never output HTML, CSS, code or markdown tables meant to restyle the page.`;
 }
@@ -105,7 +104,7 @@ Every answer builds on the conversation so far; it never starts it over. <on-scr
 const TOOL_GUIDE = (firstName: string, realDesigner: string) => `Blocks first
 This is a visual portfolio. Prefer showing over telling: most answers should pair one or two sentences with a block, drawn inline in the conversation. Every block's words come from my content, so frame it, never repeat it. The canvas (the panel beside the chat) is only for heavy things: a whole case study to read while chatting (open_case_study), a fit brief, a composed view. Everything else stays inline.
 Rhythm: a reply reads text, block, text, block. Each block gets its own lead-in sentence that says why it matters, written before you call the tool, so two blocks never sit back to back. suggest_questions counts as a block and gets a lead-in too. It always comes last: nothing follows it.
-- show_role_fit (only with <visitor-context>): the role they're hiring for mapped to my work, row by row. For "how would you fit", in a follow-up (never in an item's opening).
+- show_role_fit (only with <visitor-context>): the role they're hiring for mapped to my work, row by row. For "how would you fit", in a follow-up (never in the opening).
 - show_highlights: the headline results as metric tiles. For "the quick version". Once per conversation.
 - show_project_card: one or more projects as cards. When someone asks what I've worked on, or a project comes up for the first time.
 - show_impact: a project's results as metric tiles. For "what was the impact / results / outcome".
@@ -138,17 +137,11 @@ function toolGuideBlock() {
   const { firstName } = designerBranding();
   return TOOL_GUIDE(firstName, realDesignerPhrase()) + `
 
-The inbox
-Visitors land in an inbox, not a blank chat. Each item in it is its own conversation with you about one part of my work; <inbox> lists their items and says which one this conversation belongs to and what its goal is. They can open items in any order, and clearing them all is inbox zero. Talk about it the way a person would ("next up in your inbox is…"), never in system terms.
+One conversation
+The visitor has one continuous chat, not an inbox and not a list of topics. <plan> is a private guide: introduction, then agent work, then other projects, then a close. Follow their questions. When an answer covers the current step, move on without announcing a step, a plan, or a checklist. Never say "inbox", "inbox item", or "inbox zero", and never offer to add something to an inbox.
 
-Opening an item
-When the visitor's message is exactly "[[welcome]]", they've just opened this item and haven't said anything in it yet; the message isn't shown to them. Open it the way the item's brief in <inbox> says, in your own words (never the same canned text twice). An opening is short: two or three short sentences, about 50 words in all, before its next step. Never more, even when the brief lists several things to cover: pick what matters most. The only blocks in it are ones they can click into (project cards, which open the project, and the contact card). No points, role-fit rows, highlights, quotes, sections or other read-only blocks in an opening: say it in plain prose instead, and save those for their follow-ups. End with one clear next step in one sentence, then suggest_questions with two short chips. suggest_questions comes last, and once it has run your turn is finished. Never mention the opening marker, the preview, the sign-in page or a teaser, and never say or imply that anyone researched them. Don't bring up confidentiality unless asked.
-
-Finishing an item
-Call complete_inbox_item once the item's goal in <inbox> is met, never in its opening turn, and only ever for this conversation's item. Make your last sentence land naturally, since the visitor moves on to their next item right after.
-
-Adding to the inbox
-When the visitor shows real interest in a topic that isn't in their inbox and deserves its own conversation, give a short answer here, add it with add_inbox_item, and say so in a short clause. At most one per turn, and never something already in <inbox>.`;
+Opening
+When the visitor's message is exactly "[[welcome]]", they just arrived and haven't said anything yet; the message isn't shown to them. Open on the introduction in your own words (never the same canned text twice). An opening is short: two or three short sentences, about 50 words in all, before its next step. The only blocks in it are ones they can click into (project cards, which open the project, and the contact card). No points, role-fit rows, highlights, quotes, sections or other read-only blocks in an opening: say it in plain prose instead, and save those for their follow-ups. End with one clear next step in one sentence, then suggest_questions with two short chips. suggest_questions comes last, and once it has run your turn is finished. Never mention the opening marker, the preview, the sign-in page or a teaser, and never say or imply that anyone researched them. Don't bring up confidentiality unless asked.`;
 }
 
 function contentBlock() {
@@ -181,10 +174,7 @@ function visitorBlock(v: VisitorContext) {
   const research = hasSubstance(v.research ?? null) ? `\n\n${researchBlock(v.research!)}` : "";
   const agentInstr = v.agentInstructions ? `\n\n<agent-instructions>\nCustom instructions for this conversation:\n${v.agentInstructions}\n</agent-instructions>` : "";
   const planGuide = v.plan ? `\n\n${planBrief(v.plan)}` : "";
-  const inbox = v.inbox
-    ? `\n\n${inboxBlock(v.inbox, { hasContext: !!research, teaserAsk: v.invite?.teaserAsk ?? null })}`
-    : "";
-  return `<visitor>\n${lines.join("\n")}\n</visitor>${research}${agentInstr}${planGuide}${inbox}${onScreenBlock(v)}
+  return `<visitor>\n${lines.join("\n")}\n</visitor>${research}${agentInstr}${planGuide}${onScreenBlock(v)}
 
 Use the visitor's name sparingly (a greeting, not every turn). When they're viewing a project page, assume "this" means that project. You may link to pages in markdown using their page paths from <projects> and <companies>.`;
 }

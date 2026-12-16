@@ -121,7 +121,7 @@ export async function GET(request: Request) {
                 inbox: {
                   type: "array",
                   maxItems: 1,
-                  description: "LEGACY: Custom inbox item (pre-plan model). Use 'plan' for new invites.",
+                  description: "Accepted for older packages and not shown. Visitors get one continuous chat guided by plan.",
                   items: {
                     type: "object",
                     required: ["title", "preview"],
@@ -248,7 +248,7 @@ export async function GET(request: Request) {
             regenerateInbox: {
               type: "boolean",
               default: false,
-              description: "Whether to regenerate the visitor's inbox from the updated research",
+              description: "Kept for older callers. The visitor chat is one continuous thread, not a list of items.",
               optional: true,
             },
           },
@@ -306,7 +306,7 @@ export async function GET(request: Request) {
       },
     },
     backwardCompatibility:
-      "Invites without 'plan' or 'agentInstructions' continue to work with the existing inbox model. New invites can use plan-guided conversations by providing 'research.plan'. Both models are supported.",
+      "Every visitor gets one continuous chat. research.plan tailors the steps; when it is omitted, a default plan is introduction, agent work, projects, then close.",
     notes: [
       "The plan guides the conversation but doesn't restrict it - the agent follows visitor questions naturally",
       "Steps are checked off automatically as their goals are covered",

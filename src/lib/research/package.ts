@@ -4,9 +4,9 @@ import { z } from "zod";
    the owner's assistant researches every lead outside Folio and sends one package
    with the invite (POST /api/agent/invites) or later (PATCH …/research). It
    is private context for the agent (shaping emphasis, order and tone, never
-   quoted), and it can write the visitor's company-specific inbox item (the
-   other two, Introduction and Reach out, are always Folio's own). Pure
-   functions only: the store is in ./store, and this file is unit tested.
+   quoted). Visitors see one continuous chat guided by research.plan. An older
+   package may still include one inbox item; it is stored and not shown as a
+   list. Pure functions only: the store is in ./store, and this file is unit tested.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /** Findings below this confidence are kept for review but never reach the agent. */

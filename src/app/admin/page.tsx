@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { withArrows } from "@/components/ds/arrow-text";
 import { headers } from "next/headers";
-import { ArrowLeft, CaretRight } from "@phosphor-icons/react/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { desc, eq, sql } from "drizzle-orm";
 
 import { TextLink } from "@/components/ds/buttons";
-import { Pill, type PillTone } from "@/components/ds/pill";
+import { Pill } from "@/components/ds/pill";
 import { getDb, schema } from "@/lib/db";
 import { getDemoInvite } from "@/lib/demo-ids";
-import type { InboxItem } from "@/lib/inbox";
 import { listInboxes, type InboxRow } from "@/lib/inbox-admin";
-import { inboxProgressOf, progressLabel } from "@/lib/inbox-progress";
 
 import { AccessRequests } from "./access-requests";
 import { CodeForm } from "./code-form";
@@ -26,61 +24,16 @@ const TD = "px-2 py-2 align-top text-[13px] leading-5";
 const when = (d: Date | null) =>
   d ? d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
 
-const STATUS_TONE: Record<InboxItem["status"], PillTone> = { unread: "neutral", open: "info", done: "success", dismissed: "neutral" };
-const iso = (s: string | null) => (s ? new Date(s) : null);
-
-/** One visitor's inbox, folded to a line: who, progress, inbox zero, last
- *  seen. Opens to the items with their source, reason and timestamps. */
-function InboxDetails({ row }: { row: InboxRow }) {
-  const progress = inboxProgressOf(row.items);
+/** One signed-in visitor: who they are and when they last opened the chat. */
+function VisitorRow({ row }: { row: InboxRow }) {
   return (
-    <details className="group">
-      <summary className="hover:bg-muted/50 flex cursor-pointer list-none items-center gap-4 rounded-md px-2 py-3 [&::-webkit-details-marker]:hidden">
-        <CaretRight className="text-muted-foreground size-3.5 shrink-0 transition-transform group-open:rotate-90" aria-hidden />
-        <span className="min-w-0 flex-1 text-[13px] leading-5">
-          <span className="font-semibold">{row.name}</span>
-          {row.company ? <span className="text-muted-foreground"> · {row.company}</span> : null}
-        </span>
-        <span className="text-[13px] leading-5 tabular-nums">{progressLabel(progress)}</span>
-        <span className="w-32 text-right text-[13px] leading-5">
-          {row.inboxZeroAt ? (
-            <Pill variant="status-dot" tone="success" size="sm">
-              Inbox zero {when(row.inboxZeroAt)}
-            </Pill>
-          ) : (
-            <span className="text-muted-foreground">Not yet</span>
-          )}
-        </span>
-        <span className="text-muted-foreground hidden w-28 text-right text-[13px] leading-5 sm:block">{when(row.lastSeen)}</span>
-      </summary>
-      <table className="mb-2 ml-8 w-[calc(100%-2rem)] border-collapse">
-        <thead>
-          <tr className="border-b">
-            {["Item", "Status", "Source", "Opened", "Done"].map((c) => (
-              <th key={c} className={TH}>{c}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-border/60 divide-y">
-          {row.items.map((i) => (
-            <tr key={i.id} className={i.status === "dismissed" ? "opacity-50" : undefined}>
-              <td className={TD}>
-                <span className="font-semibold">{i.title}</span>
-                {i.reason ? <span className="text-muted-foreground block">Added because: {i.reason}</span> : null}
-              </td>
-              <td className={TD}>
-                <Pill variant="status-dot" tone={STATUS_TONE[i.status]} size="sm">
-                  {i.status}
-                </Pill>
-              </td>
-              <td className={TD}>{i.source}</td>
-              <td className={TD}>{when(iso(i.openedAt))}</td>
-              <td className={TD}>{when(iso(i.completedAt))}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </details>
+    <div className="flex items-center gap-4 px-2 py-3">
+      <span className="min-w-0 flex-1 text-[13px] leading-5">
+        <span className="font-semibold">{row.name}</span>
+        {row.company ? <span className="text-muted-foreground"> · {row.company}</span> : null}
+      </span>
+      <span className="text-muted-foreground text-[13px] leading-5">{when(row.lastSeen)}</span>
+    </div>
   );
 }
 
@@ -258,21 +211,20 @@ export default async function AdminPage() {
           <Leads origin={origin} />
         </Section>
 
-        <Section title="Inboxes">
+        <Section title="Conversations">
           <p className="kit-p text-muted-foreground mb-2">
-            Each visitor&apos;s inbox: how far they got, whether they hit inbox zero, and what the agent added for them
-            and why.
+            Each signed-in visitor. They get one continuous chat, not a list of topics.
           </p>
           {visitorInboxes.length ? (
             <ul className="divide-border/60 divide-y">
               {visitorInboxes.map((r) => (
                 <li key={r.visitorId}>
-                  <InboxDetails row={r} />
+                  <VisitorRow row={r} />
                 </li>
               ))}
             </ul>
           ) : (
-            <p className={`${TD} text-muted-foreground`}>No inboxes yet. One is written the first time a visitor reaches Home.</p>
+            <p className={`${TD} text-muted-foreground`}>No visitors yet. Someone appears here the first time they reach Home.</p>
           )}
         </Section>
 
@@ -311,10 +263,10 @@ export default async function AdminPage() {
               <DemoControls company={demo.company ?? ""} role={demo.role ?? ""} />
               {demoInbox ? (
                 <div className="border-t pt-2">
-                  <InboxDetails row={demoInbox} />
+                  <VisitorRow row={demoInbox} />
                 </div>
               ) : (
-                <p className="kit-small text-muted-foreground">No inbox yet: it&apos;s written the first time the demo reaches Home.</p>
+                <p className="kit-small text-muted-foreground">No conversation yet. It starts the first time the demo reaches Home.</p>
               )}
             </div>
           ) : (

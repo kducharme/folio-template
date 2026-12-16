@@ -11,7 +11,7 @@ import type { PlanProgress } from "@/lib/plan";
 
 export function PlanPanel({ progress }: { progress: PlanProgress }) {
   const { designer } = useConversation();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   
   const { steps } = progress;
   const completedCount = steps.filter((s) => s.completed).length;
@@ -52,8 +52,7 @@ export function PlanPanel({ progress }: { progress: PlanProgress }) {
         </IconButton>
       </div>
       
-      {!collapsed && (
-        <div className="flex flex-col gap-2 p-4 pt-2">
+      <div className={cn("flex flex-col gap-2 p-4 pt-2", collapsed && "max-md:hidden")}>
           <div className="text-muted-foreground mb-2 text-xs">
             {completedCount} of {totalCount} completed
           </div>
@@ -104,7 +103,6 @@ export function PlanPanel({ progress }: { progress: PlanProgress }) {
             })}
           </div>
         </div>
-      )}
     </div>
   );
 }

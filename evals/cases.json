@@ -15,7 +15,7 @@
         "show_case_study_section"
       ]
     },
-    "judge": "Opens the Introduction item of the visitor's inbox. The body is two or three short sentences of plain prose (about 50 words): a first-person hello by name as the agent version of Alex they can interview, then who Alex is: background (~8 years in B2B SaaS), what they're building now (assistant and activation at Northstar), and how they work. Then one closing sentence with a clear next step naming the next inbox item. Nothing about the visitor's company, no metric tiles or lists, and nothing implying anyone researched the visitor."
+    "judge": "Opens the one continuous chat. The body is two or three short sentences of plain prose (about 50 words): a first-person hello by name as the agent version of Alex they can interview, then who Alex is: background (~8 years in B2B SaaS), what they're building now (assistant and activation at Northstar), and how they work. Then one closing sentence with a clear next step. Nothing about an inbox, nothing about the visitor's company, no metric tiles or lists, and nothing implying anyone researched the visitor."
   },
   {
     "id": "who-are-you",

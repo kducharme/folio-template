@@ -7,7 +7,7 @@ import { LoginScreen } from "./login-screen";
 export const metadata: Metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, code, ref, utm_source } = await searchParams;
+  const { next, code, ref, utm_source, error } = await searchParams;
   const str = (v: unknown) => (typeof v === "string" ? v : undefined);
   return (
     <LoginScreen
@@ -16,6 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       code={str(code)}
       source={str(ref) ?? str(utm_source)}
       openDemo={isOpenDemo()}
+      notice={str(error) === "demo-unavailable" ? "The open demo is busy right now. Try again in a little while, or sign in with a password." : undefined}
     />
   );
 }

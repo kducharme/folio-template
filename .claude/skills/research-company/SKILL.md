@@ -76,18 +76,13 @@ Validated by `researchInput` in `src/lib/research/package.ts`. Unknown keys are 
     { "id": "proof", "title": "The work", "goal": "One or two other projects that match the posting.", "projectSlugs": ["another-slug"] },
     { "id": "close", "title": "Close", "goal": "Invite them to write. Email is the ask." }
   ],
-  "agentInstructions": "First person. Lead with agent work when the role asks for it. Close with the designer's email. Do not offer Calendly. Do not make LinkedIn the ask.",
-  "inbox": [
-    {
-      "title": "Why <first name>, for <Company>",
-      "preview": "One sentence the visitor sees on the inbox card.",
-      "body": "A brief for the agent, not shown raw. Map the role to real projects."
-    }
-  ]
+  "agentInstructions": "First person. Lead with agent work when the role asks for it. Close with the designer's email. Do not offer Calendly. Do not make LinkedIn the ask."
 }
 ```
 
-Limits that will fail the API if you ignore them: `inbox` has **one** item; its title is at most 80 characters and preview at most 240; `plan` has 1 to 12 steps; `audience` has at most 30 findings; `emphasis` and `avoid` items are at most 300 characters.
+The visitor sees one continuous chat and a "Personalized for you" plan. Do not describe an inbox, inbox cards, or separate conversations. `plan` is that guide: start with intro, then agent work, then other projects, then close.
+
+Limits that will fail the API if you ignore them: `plan` has 1 to 12 steps; `audience` has at most 30 findings; `emphasis` and `avoid` items are at most 300 characters.
 
 `projectSlugs` must be real slugs from `content/projects/` frontmatter. Read those files before you name them.
 

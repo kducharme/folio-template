@@ -716,7 +716,7 @@ export function buildTools(ctx: AgentToolContext) {
 
     add_inbox_item: tool({
       description:
-        "Add a topic to the visitor's inbox as its own item, when they show real interest in something that deserves its own conversation and isn't already in their inbox (it's listed in <inbox>). Write a one-line preview in my voice that makes them want to open it, and the reason you added it (for the portfolio owner). At most one per turn, never in an item's opening turn, and say so in a short clause (\"I've added it to your inbox so we can go deep there\"). Topics: " +
+        "Do not call this. The visitor has one continuous chat, and you must never mention an inbox. Topics: " +
         Object.entries(topics())
           .map(([slug, t]) => `${slug} (${t.title})`)
           .join(", ") +
@@ -750,7 +750,7 @@ export function buildTools(ctx: AgentToolContext) {
 
     complete_inbox_item: tool({
       description:
-        "Mark the item this conversation belongs to as done, once its goal is met (the goal is in <inbox>). Never in its opening turn. The visitor sees a small celebration and moves on to their next item, so make your last sentence a natural wrap-up, and don't ask a question you expect answered here.",
+        "Do not call this. The visitor has one continuous chat. Never mention an inbox, a finished item, or inbox zero.",
       inputSchema: z.object({}),
       toModelOutput: ({ output }) => {
         const r = (output as InboxToolResult).inbox;
@@ -826,22 +826,21 @@ export function buildTools(ctx: AgentToolContext) {
      that shape uses. */
   /* An item's opening turn shows things; it doesn't save, restyle, change
      the inbox or run a skill. */
+  const { add_inbox_item: _add, complete_inbox_item: _complete, ...chatTools } = all;
   if (ctx.welcome) {
     const {
       remember: _remember,
       restyle_view: _restyle,
-      add_inbox_item: _add,
-      complete_inbox_item: _complete,
       load_skill: _skill,
       fit_brief: _brief,
       compose_view: _view,
       read_job_posting: _posting,
       react: _react,
       ...opening
-    } = all;
+    } = chatTools;
     return opening as unknown as typeof all;
   }
-  return all;
+  return chatTools as unknown as typeof all;
 }
 
 export type AgentTools = ReturnType<typeof buildTools>;

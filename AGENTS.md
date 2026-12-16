@@ -2,7 +2,7 @@
 
 **Start here.** If the person wants their own portfolio, they can say **“set up my folio.”** Follow `skills/folio-setup/SKILL.md` with them. Do not skip ahead, do not print secrets, and resume from `.folio/setup-state.json` when it exists.
 
-Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and follow a plan-guided inbox. Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
+Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and talk in one continuous chat guided by a plan (introduction, agent work, projects, close). Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
 
 ## Skills
 
@@ -43,7 +43,7 @@ This repo targets **Next.js 16**. APIs and conventions may differ from older Nex
 | Invites | `src/lib/invites.ts`, `src/lib/demo.ts` | Personal links, demo account |
 | Middleware gate | `src/proxy.ts` | Session cookies; public login and API exceptions |
 
-**Data flow:** `content/` is read into the agent each turn. Visitor actions, chat, and inbox state persist in Postgres (Neon in production, PGlite in `.data/` when `DATABASE_URL` is unset locally).
+**Data flow:** `content/` is read into the agent each turn. Visitor actions and the conversation persist in Postgres (Neon in production, PGlite in `.data/` when `DATABASE_URL` is unset locally).
 
 ---
 

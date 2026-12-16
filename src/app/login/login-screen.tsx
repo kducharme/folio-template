@@ -58,6 +58,7 @@ export function LoginScreen({
   teaser = null,
   companyLogoUrl,
   openDemo = false,
+  notice,
 }: {
   heading: string;
   intro?: string;
@@ -70,6 +71,8 @@ export function LoginScreen({
   teaser?: Teaser | null;
   companyLogoUrl?: string;
   openDemo?: boolean;
+  /** A reason sign-in was reached from somewhere else, such as a full demo. */
+  notice?: string;
 }) {
   return (
     /* Exactly one screen tall on desktop: nothing scrolls but the form column,
@@ -93,6 +96,7 @@ export function LoginScreen({
             )}
             <h1 className="kit-h1">{heading}</h1>
             <p className="kit-p text-muted-foreground text-pretty">{intro}</p>
+            {notice ? <p className="kit-small text-foreground bg-muted rounded-md px-3 py-2">{notice}</p> : null}
           </div>
           <LoginForm next={next} code={code} source={source} slug={slug} defaults={defaults} openDemo={openDemo} />
         </div>

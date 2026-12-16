@@ -38,13 +38,6 @@
         "goal": "Ask them to email. No scheduling link."
       }
     ],
-    "agentInstructions": "Speak in the first person. Close by offering email. Do not make LinkedIn the ask. Do not mention a calendar link.",
-    "inbox": [
-      {
-        "title": "Why this work, for Practice Co",
-        "preview": "A short look at the work that matches a product design role.",
-        "body": "Map the practice role to the assistant case study. This is a fixture."
-      }
-    ]
+    "agentInstructions": "Speak in the first person. Close by offering email. Do not make LinkedIn the ask. Do not mention a calendar link."
   }
 }

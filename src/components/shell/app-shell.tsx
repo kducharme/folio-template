@@ -145,14 +145,38 @@ export function AppShell({
         </div>
       </div>
 
-      {/* The content column (its top bar spans only the content) and, off
-          Home, the side chat: a full-height white column with a rule on its
-          left, its header lined up with the top bar. Its width opens on the
-          rail's own clock (--dur-med, --ease); the column inside keeps a
-          fixed width so nothing reflows mid-slide. Phones get it full
-          screen, sliding up. Never on Home, which is already the
-          conversation. */}
+      {/* Off Home the agent sits on the left of the page and slides in from
+          that side. Its width opens on the rail's clock (--dur-med, --ease);
+          the column inside keeps a fixed width so nothing reflows mid-slide.
+          Phones get a left drawer. Home is already the conversation, with the
+          agent on the left and the plan on the right. */}
       <div className="bg-background flex min-h-0 min-w-0 flex-1">
+        {pathname !== "/" && showSidePhone ? (
+          <button
+            type="button"
+            aria-label="Close chat"
+            onClick={() => setSideOpen(false)}
+            className="fixed inset-0 z-30 bg-black/30 md:hidden"
+          />
+        ) : null}
+        {pathname !== "/" ? (
+          <div
+            aria-hidden={!showSide}
+            inert={!showSide ? true : undefined}
+            className={cn(
+              "fixed inset-y-0 left-0 z-40 flex w-[min(100vw-2.5rem,480px)] transition-transform duration-(--dur-med) ease-(--ease) motion-reduce:transition-none",
+              "md:static md:z-auto md:h-dvh md:max-w-none md:shrink-0 md:overflow-hidden md:transition-[width,opacity]",
+              showSidePhone ? "translate-x-0" : "max-md:pointer-events-none max-md:-translate-x-full",
+              showSide
+                ? "md:pointer-events-auto md:visible md:w-[480px] md:translate-x-0 md:opacity-100"
+                : "md:pointer-events-none md:w-0 md:opacity-0",
+            )}
+          >
+            <div className="bg-card flex min-h-0 w-full flex-col shadow-xl md:w-[480px] md:shrink-0 md:border-r md:shadow-none">
+              <Conversation variant="side" onClose={() => setSideOpen(false)} />
+            </div>
+          </div>
+        ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <PageBar
             companies={companies}
@@ -163,35 +187,15 @@ export function AppShell({
           />
           <div className="flex min-h-0 min-w-0 flex-1">{children}</div>
         </div>
-        {/* Phones have no top-bar toggle in view, so off Home the chat gets a
-            floating way in. */}
         {pathname !== "/" && !showSidePhone ? (
           <button
             type="button"
             onClick={() => setSideOpen(true)}
-            className="bg-primary text-primary-foreground fixed right-4 bottom-4 z-30 flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold shadow-(--panel-shadow) md:hidden"
+            className="bg-primary text-primary-foreground fixed bottom-4 left-4 z-30 flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold shadow-(--panel-shadow) md:hidden"
           >
             <ChatCircle className="size-4" aria-hidden />
             Ask me
           </button>
-        ) : null}
-        {pathname !== "/" ? (
-          <div
-            aria-hidden={!showSide}
-            inert={!showSide ? true : undefined}
-            className={cn(
-              "fixed inset-0 z-40 flex transition-[transform,opacity] duration-(--dur-med) ease-(--ease) motion-reduce:transition-none",
-              "md:static md:z-auto md:h-dvh md:shrink-0 md:overflow-hidden md:transition-[width,opacity]",
-              showSidePhone ? "translate-y-0 opacity-100" : "max-md:invisible max-md:pointer-events-none translate-y-full opacity-0",
-              showSide
-                ? "md:pointer-events-auto md:visible md:w-[480px] md:translate-y-0 md:opacity-100"
-                : "md:pointer-events-none md:w-0 md:translate-y-0 md:opacity-0",
-            )}
-          >
-            <div className="bg-card flex min-h-0 w-full flex-col md:w-[480px] md:shrink-0 md:border-l">
-              <Conversation variant="side" onClose={() => setSideOpen(false)} />
-            </div>
-          </div>
         ) : null}
       </div>
     </div>

@@ -16,55 +16,56 @@ export type PlanProgress = {
   currentStep: PlanStep | null;
 };
 
-/** Generate a default plan when none is provided. Always starts with intro,
- *  highlights the lead company's projects, and ends with a close step. */
+function looksLikeAgentWork(project: { title: string; summary: string; tags?: string[]; badges?: string[] }) {
+  return /agent|assistant|\bai\b/i.test([project.title, project.summary, ...(project.tags ?? []), ...(project.badges ?? [])].join(" "));
+}
+
+/** Generate a default plan when none is provided. Always intro, then agent
+ *  work, then other projects, then a close. */
 export function generateDefaultPlan(research: Research | null): PlanStep[] {
-  const { name, title } = designerBranding();
+  const { name, title, firstName } = designerBranding();
   const projects = getProjects();
   const companies = getCompanies();
-  const leadCompany = companies[0];
-  const leadProjects = leadCompany?.projects.slice(0, 2) ?? projects.slice(0, 2);
-  const otherProjects = projects.filter((p) => !leadProjects.some((lp) => lp.slug === p.slug)).slice(0, 2);
+  const agentProjects = projects.filter(looksLikeAgentWork).slice(0, 2);
+  const lead = agentProjects.length ? agentProjects : projects.slice(0, 1);
+  const rest = projects.filter((p) => !lead.some((lp) => lp.slug === p.slug)).slice(0, 2);
   const aboutContact = getAbout().contact.email?.trim() || null;
+  const emphasis = research?.emphasis?.filter(Boolean).slice(0, 2).join("; ");
+  const leadNames = lead.map((p) => p.title).join(" and ") || "the portfolio";
+  const companyName = companies.find((c) => lead.some((p) => p.company === c.name))?.name;
 
-  const steps: PlanStep[] = [
+  return [
     {
       id: "intro",
       title: "Introduction",
-      goal: `Introduce ${name}: ${title}. Set the stage for the conversation from the about and knowledge content.`,
+      goal: `Introduce ${name}: ${title}. Set the stage from the about page and knowledge notes.${emphasis ? ` Keep their interest in mind: ${emphasis}.` : ""}`,
+      projectSlugs: [],
+    },
+    {
+      id: "agent-work",
+      title: "Agent work",
+      goal: companyName
+        ? `Share the agent and AI work at ${companyName}, grounded in ${leadNames}.`
+        : `Share the agent and AI work, grounded in ${leadNames}.`,
+      projectSlugs: lead.map((p) => p.slug),
+    },
+    {
+      id: "projects",
+      title: "Projects",
+      goal: rest.length
+        ? `Walk through the other case studies as evidence of range: ${rest.map((p) => p.title).join(", ")}.`
+        : "Walk through the rest of the case studies as evidence of range and craft.",
+      projectSlugs: rest.map((p) => p.slug),
+    },
+    {
+      id: "close",
+      title: `Get to know ${firstName} more`,
+      goal: aboutContact
+        ? `Warm invitation to connect directly. Email ${name} at ${aboutContact}. NO Calendly or booking links.`
+        : "Warm invitation to connect directly via the contact options in the content. NO Calendly or booking links.",
       projectSlugs: [],
     },
   ];
-
-  if (leadProjects.length) {
-    steps.push({
-      id: "featured-work",
-      title: leadCompany ? `${leadCompany.name} work` : "Featured work",
-      goal: `Share the strongest work from ${leadCompany?.name ?? "the portfolio"}, grounded in the case studies.`,
-      projectSlugs: leadProjects.map((p) => p.slug),
-    });
-  }
-
-  const emphasis = research?.emphasis?.join(" ").toLowerCase() || "";
-  if (otherProjects.length && (emphasis.includes("platform") || emphasis.includes("earlier") || emphasis.includes("background"))) {
-    steps.push({
-      id: "earlier-work",
-      title: "More background",
-      goal: "Show supporting projects from other companies as evidence of range and craft.",
-      projectSlugs: otherProjects.map((p) => p.slug),
-    });
-  }
-
-  steps.push({
-    id: "close",
-    title: `Get to know ${name.split(" ")[0]} more`,
-    goal: aboutContact
-      ? `Warm invitation to connect directly. Email ${name} at ${aboutContact}. NO Calendly or booking links.`
-      : `Warm invitation to connect directly via the contact options in the content. NO Calendly or booking links.`,
-    projectSlugs: [],
-  });
-
-  return steps;
 }
 
 /** Initialize plan progress from the research package. */
