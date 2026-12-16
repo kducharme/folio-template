@@ -1,0 +1,151 @@
+# Folio — agent guide
+
+Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and follow a plan-guided inbox. Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
+
+This repo targets **Next.js 16**. APIs and conventions may differ from older Next versions. Before using unfamiliar framework APIs, read the guides under `node_modules/next/dist/docs/` (from this directory). Heed deprecation notices there.
+
+---
+
+## Architecture
+
+| Area | Location | Role |
+|------|----------|------|
+| App routes | `src/app/` | App Router pages and route handlers |
+| Visitor shell | `src/app/(app)/` | Home, work, projects, about, agent lab |
+| Sign-in | `src/app/login/`, `src/app/i/[slug]/`, `src/app/request-access/` | Password, invites, access requests |
+| Admin | `src/app/admin/` | Jobs, invites, demo account, learnings |
+| Machine API | `src/app/api/agent/` | Bearer-auth JSON API (`lib/machine-api.ts`) |
+| Cron | `src/app/api/cron/` | Scheduled jobs (`CRON_SECRET`) |
+| Agent | `src/lib/agent/` | Model, tools, prompts, plan, grounding |
+| Content loading | `src/lib/content.ts`, `src/lib/case-study-data.ts` | Markdown + frontmatter |
+| Database | `src/lib/db/` | Drizzle schema; Neon or embedded PGlite |
+| Invites | `src/lib/invites.ts`, `src/lib/demo.ts` | Personal links, demo account |
+| Middleware gate | `src/proxy.ts` | Session cookies; public login and API exceptions |
+
+**Data flow:** `content/` is read into the agent each turn. Visitor actions, chat, and inbox state persist in Postgres (Neon in production, PGlite in `.data/` when `DATABASE_URL` is unset locally).
+
+---
+
+## Content layout
+
+All public copy and agent knowledge lives under `content/`:
+
+| Path | Purpose |
+|------|---------|
+| `content/about.md` | Name, title, location, contact |
+| `content/companies/*.md` | Employers: rail row, dates, summary |
+| `content/projects/*.md` | Case studies: frontmatter + `## Overview / Problem / Approach / Decisions / Outcomes` |
+| `content/media/<project-slug>/*` | Images (often WebP); referenced in project `visuals`; served via `/api/media` (not `public/`) |
+| `content/knowledge/*.md` | Agent knowledge base (background, FAQ, how I work, etc.) |
+| `content/skills/*.md` | Agent skill docs consumed by tooling |
+
+Lines starting with `TODO:` are hidden on pages and omitted from agent reads. Use only metrics the owner will defend.
+
+---
+
+## Environment variables
+
+Full list and comments: **`.env.example`**. Critical variables:
+
+| Variable | When required | Purpose |
+|----------|---------------|---------|
+| `DATABASE_URL` | Production (Neon) | Postgres; Vercel Neon integration sets this (also `POSTGRES_URL`) |
+| `SESSION_SECRET` | Production; recommended locally | Signs session cookies (`openssl rand -base64 32` or `npm run setup`) |
+| `PORTFOLIO_PASSWORD` | Production | Visitor password (hash: `npm run hash-password -- '…'`); local default `portfolio` if unset in dev |
+| `ADMIN_PASSWORD` | Production | `/admin` password (same hashing); local default `admin` if unset in dev |
+| `ANTHROPIC_API_KEY` | Production agent | Claude via AI SDK |
+| `SITE_URL` | Production + invite links | Absolute origin for `/i/<slug>` links (e.g. `https://you.vercel.app`) |
+| `OPEN_DEMO` | Optional | `true` → passwordless demo via `/demo` when route is enabled |
+| `DEMO_INVITE_PASSWORD` | Optional | Password for the persistent demo invite; synced on use |
+| `REPORT_API_TOKEN` | Machine API | Bearer token for `/api/agent/*`; unset → 401 |
+| `CRON_SECRET` | Production cron | Bearer for `/api/cron/learnings` (see `vercel.json`) |
+
+Also see `AGENT_MODEL`, chat limits, `OWNER_INVITE_IDS`, `ACCESS_REQUEST_WEBHOOK_URL`, `EVAL_SECRET` in `.env.example`.
+
+---
+
+## Database and migrations
+
+- **Local (no `DATABASE_URL`):** Embedded **PGlite** in `.data/pglite/`, migrated on first DB connect (`src/lib/db/index.ts`).
+- **Production / remote:** **Neon** via `DATABASE_URL`. SQL migrations live in `drizzle/`.
+- **Apply migrations:** `npm run db:migrate` or `tsx scripts/migrate.mts` (also runs before `next build`). Preview builds on Vercel may skip migrate when sharing production DB — see comments in `scripts/migrate.mts`.
+- **Generate migrations after schema changes:** `npm run db:generate`.
+
+---
+
+## Local development
+
+```bash
+npm install
+npm run setup          # .env.local, SESSION_SECRET, migrate (Neon only)
+npm run dev -- -p 3100
+```
+
+| Command | Purpose |
+|---------|---------|
+| `npm run setup` | First-time env + migrate |
+| `npm run verify` | Env validation; optional HTTP check on `/login` |
+| `npm run seed:demo` | Demo invite when `DEMO_INVITE_PASSWORD` is set |
+| `npm run db:migrate` | Run Drizzle migrations |
+| `npm run hash-password` | Hash for `PORTFOLIO_PASSWORD` / `ADMIN_PASSWORD` |
+| `npm run typecheck` / `npm run lint` / `npm test` | Quality gates |
+
+Default local sign-in: visitor `portfolio`, admin `admin` (when env passwords unset in development).
+
+---
+
+## Deploy (Vercel + Neon)
+
+1. Create a **new** Vercel project for this owner — **never** repoint or overwrite another person’s production portfolio.
+2. Connect [https://github.com/kducharme/folio-template](https://github.com/kducharme/folio-template) (`main`), or the owner's fork of that repo.
+3. Add the **Neon** integration (sets `DATABASE_URL`).
+4. Set production env vars from the table above (`SESSION_SECRET`, hashed passwords, `ANTHROPIC_API_KEY`, `SITE_URL`, `CRON_SECRET`, `REPORT_API_TOKEN` as needed).
+5. Deploy; build runs `scripts/migrate.mts` then `next build`.
+6. Verify: `/login`, a test `/i/<slug>` invite, chat, and `/admin`.
+
+Use skill **deploy-vercel** for step-by-step agent behavior.
+
+---
+
+## Common pitfalls
+
+- **PGlite lock:** Only one process should own `.data/pglite/` (the dev server). CLI scripts that open PGlite may fail while `next dev` is running — use Neon `DATABASE_URL` for scripts or stop the dev server.
+- **Invite URLs:** Set `SITE_URL` before sharing links; otherwise links fall back to `http://localhost:3000`.
+- **Hashed passwords:** Production must use `scrypt:` hashes from `npm run hash-password`, not plain text in Vercel env.
+- **Media paths:** Case study images belong in `content/media/`, referenced in frontmatter `visuals`, not in `public/`.
+- **Machine API:** Requires `REPORT_API_TOKEN`; no CORS — intended for server-side assistants only.
+- **Preview vs production DB:** Migrations skipped on preview when not isolated — do not assume preview has its own schema until `PREVIEW_DATABASE_ISOLATED=true`.
+
+---
+
+## Skills (Cursor / Claude)
+
+Procedures live in mirrored skills:
+
+- `.cursor/skills/<name>/SKILL.md`
+- `.claude/skills/<name>/SKILL.md`
+
+Names: `setup-local`, `personalize`, `add-case-study`, `deploy-vercel`, `create-invite`, `troubleshoot`.
+
+---
+
+## First-run checklist (agents)
+
+Follow in order. **Ask the human only** for secrets you cannot invent (API keys, chosen passwords, production domain decisions).
+
+1. **Clone** `https://github.com/kducharme/folio-template` and **read** this file and `.env.example`.
+2. **Run** `npm install`.
+3. **Run** `npm run setup` — creates `.env.local`, generates `SESSION_SECRET` if empty, runs Neon migrate when `DATABASE_URL` is set. Does not overwrite existing secrets.
+4. **Ask the human** for `ANTHROPIC_API_KEY` when they want API-backed chat (required for production-like agent behavior).
+5. **Ask the human** for desired `ADMIN_PASSWORD` and `PORTFOLIO_PASSWORD`; run `npm run hash-password` and write hashes into `.env.local` (or use dev defaults locally only).
+6. **Set** `SITE_URL` to `http://localhost:3100` (or their chosen port) for local invite testing.
+7. **Optional:** `DEMO_INVITE_PASSWORD` + `npm run seed:demo`, or keep `OPEN_DEMO=true` (default in `.env.example`) for passwordless `/demo`.
+8. **Run** `npm run build` once (or `npm run dev`) so Next generates route types, then `npm run dev -- -p 3100` and `npm run verify`.
+9. **Personalize** with skill `personalize` — rewrite `content/about.md`, companies, projects, knowledge for the owner (starter: Alex Rivera → real name).
+10. **Before deploy:** `npm run verify -- --production`, confirm Vercel project name env vars, run skill `deploy-vercel`.
+
+---
+
+## Machine API (summary)
+
+`Authorization: Bearer $REPORT_API_TOKEN` on all `/api/agent/*` routes. Key flows: `POST /api/agent/invites` (create lead + invite), `GET /api/agent/invites`, `GET /api/agent/report`, access-request approve/deny. See `README.md` for payload shapes and skill `create-invite`.

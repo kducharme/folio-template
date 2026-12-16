@@ -1,0 +1,106 @@
+#!/usr/bin/env tsx
+/* Validate environment and optionally probe a running dev server. */
+import { loadEnvFiles } from "./_load-env.mts";
+
+loadEnvFiles();
+
+const args = new Set(process.argv.slice(2));
+const production = args.has("--production");
+const skipHttp = args.has("--no-http");
+
+type Issue = { level: "error" | "warn"; message: string };
+
+function env(name: string) {
+  const v = process.env[name]?.trim();
+  return v && v.length > 0 ? v : undefined;
+}
+
+function requireVar(name: string, issues: Issue[], hint?: string) {
+  if (!env(name)) {
+    issues.push({
+      level: "error",
+      message: `Missing ${name}.${hint ? ` ${hint}` : ""}`,
+    });
+  }
+}
+
+const issues: Issue[] = [];
+
+if (production) {
+  requireVar("DATABASE_URL", issues, "Use Neon on Vercel or set POSTGRES_URL.");
+  requireVar("SESSION_SECRET", issues);
+  requireVar("PORTFOLIO_PASSWORD", issues, "Hash with npm run hash-password.");
+  requireVar("ADMIN_PASSWORD", issues, "Hash with npm run hash-password.");
+  requireVar("ANTHROPIC_API_KEY", issues);
+  requireVar("CRON_SECRET", issues, "Authorizes /api/cron/learnings (vercel.json).");
+  if (!env("SITE_URL")) {
+    issues.push({
+      level: "warn",
+      message: "SITE_URL is unset; invite links in admin/API may use a hardcoded default until set.",
+    });
+  }
+} else {
+  if (!env("SESSION_SECRET")) {
+    issues.push({
+      level: "warn",
+      message: "SESSION_SECRET unset — run npm run setup or set it in .env.local.",
+    });
+  }
+  if (!env("DATABASE_URL") && !env("POSTGRES_URL")) {
+    console.log("Local mode: no DATABASE_URL — PGlite in .data/ will be used at runtime.");
+  }
+}
+
+if (env("OPEN_DEMO")?.toLowerCase() === "true") {
+  console.log("OPEN_DEMO=true: /demo provides passwordless demo access when the route is enabled.");
+  if (!env("DEMO_INVITE_PASSWORD")) {
+    issues.push({
+      level: "warn",
+      message: "OPEN_DEMO is on but DEMO_INVITE_PASSWORD is unset; demo invite DB row may still be created on first /demo visit.",
+    });
+  }
+}
+
+if (env("REPORT_API_TOKEN") === "") {
+  issues.push({ level: "warn", message: "REPORT_API_TOKEN is empty; /api/agent/* returns 401." });
+}
+
+for (const i of issues.filter((x) => x.level === "warn")) {
+  console.warn(`[verify] warn: ${i.message}`);
+}
+for (const i of issues.filter((x) => x.level === "error")) {
+  console.error(`[verify] error: ${i.message}`);
+}
+
+const hasErrors = issues.some((x) => x.level === "error");
+if (hasErrors) {
+  console.error("\nFix the errors above (see AGENTS.md and .env.example), then re-run npm run verify.");
+  process.exit(1);
+}
+
+const port = env("PORT") ?? "3100";
+const base =
+  env("SITE_URL") ??
+  env("NEXT_PUBLIC_SITE_URL") ??
+  `http://localhost:${port}`;
+
+if (!skipHttp) {
+  const loginUrl = `${base.replace(/\/$/, "")}/login`;
+  try {
+    const res = await fetch(loginUrl, { redirect: "manual" });
+    if (res.status >= 200 && res.status < 400) {
+      console.log(`[verify] HTTP OK ${loginUrl} (${res.status})`);
+    } else {
+      console.warn(
+        `[verify] ${loginUrl} returned ${res.status}. Start the app: npm run dev -- -p ${port}`,
+      );
+    }
+  } catch {
+    console.warn(
+      `[verify] Could not reach ${loginUrl}. Start the app or pass --no-http to skip.`,
+    );
+  }
+}
+
+console.log("[verify] Environment checks passed.");
+process.exit(0);

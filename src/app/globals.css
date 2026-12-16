@@ -1,0 +1,719 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is([data-mode="dark"] *));
+
+/* Pointer states for controls (components/ds/interactive.ts): like hover:
+   and active:, but never on a disabled control, so a disabled button keeps
+   its rest look and the not-allowed cursor instead of lighting up. */
+@custom-variant on-hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      @slot;
+    }
+  }
+}
+@custom-variant on-press (&:active:not(:disabled, [aria-disabled="true"]));
+
+/* ── Token map ────────────────────────────────────────────────────────────────
+   Every color, radius and font a component uses resolves through here. Raw
+   values live only in :root (and the dark block below). The visitor's theme
+   (restyle_view) writes a handful of `--theme-*` variables on <html>; the
+   semantic tokens read those, so one write recolors the app.
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-heading: var(--font-body);
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-border: var(--success-border);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-border: var(--info-border);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-border: var(--danger-border);
+
+  --color-surface-tinted: var(--surface-tinted);
+  --color-surface-tinted-hover: var(--surface-tinted-hover);
+  --color-recessed-background: var(--recessed-background);
+  --color-placeholder-foreground: var(--placeholder-foreground);
+  --color-label-foreground: var(--label-foreground);
+  --color-subtext-foreground: var(--subtext-foreground);
+  --color-link-foreground: var(--link-foreground);
+  --color-border-selected: var(--border-selected);
+  --color-focus-ring: var(--focus-ring);
+  --color-ui-hover: var(--ui-hover);
+  --color-ui-pressed: var(--ui-pressed);
+  --color-ui-hover-on-gray: var(--ui-hover-on-gray);
+  --color-ui-pressed-on-gray: var(--ui-pressed-on-gray);
+  --color-ui-raised-hover: var(--ui-raised-hover);
+  --color-ui-raised-pressed: var(--ui-raised-pressed);
+  --color-ui-focus: var(--ui-focus);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-tint-border: var(--accent-tint-border);
+  --color-chip: var(--chip-bg);
+  --color-chip-border: var(--chip-border);
+
+  --color-pill-success: var(--pill-success);
+  --color-pill-success-dot: var(--pill-success-dot);
+  --color-pill-success-ink: var(--pill-success-ink);
+  --color-pill-info: var(--pill-info);
+  --color-pill-info-dot: var(--pill-info-dot);
+  --color-pill-info-ink: var(--pill-info-ink);
+  --color-pill-warning: var(--pill-warning);
+  --color-pill-warning-dot: var(--pill-warning-dot);
+  --color-pill-warning-ink: var(--pill-warning-ink);
+  --color-pill-neutral: var(--pill-neutral);
+  --color-pill-neutral-dot: var(--pill-neutral-dot);
+  --color-pill-neutral-ink: var(--pill-neutral-ink);
+  --color-pill-danger: var(--pill-danger);
+  --color-pill-danger-dot: var(--pill-danger-dot);
+  --color-pill-danger-ink: var(--pill-danger-ink);
+  --color-tag-plum: var(--tag-plum);
+  --color-tag-plum-ink: var(--tag-plum-ink);
+  --color-tag-teal: var(--tag-teal);
+  --color-tag-teal-ink: var(--tag-teal-ink);
+  --color-tag-cobalt: var(--tag-cobalt);
+  --color-tag-cobalt-ink: var(--tag-cobalt-ink);
+  --color-tag-clay: var(--tag-clay);
+  --color-tag-clay-ink: var(--tag-clay-ink);
+
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease);
+  --ease-ui: var(--ease);
+  --ease-ui-out: var(--ease-out);
+
+  --radius-sm: calc(var(--radius) * 0.66);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+}
+
+/* ── Primitives + the light theme ────────────────────────────────────────── */
+:root {
+  --primitive-white: #fff;
+  --primitive-gray-50: #f9fafb;
+  --primitive-gray-100: #f5f6f8;
+  --primitive-gray-200: #eef0f3;
+  --primitive-gray-300: #e7eaee;
+  --primitive-gray-400: #dde1e6;
+  --primitive-gray-500: #cdd2d9;
+  --primitive-gray-600: #b3b9c2;
+  --primitive-gray-700: #959ca7;
+  --primitive-gray-800: #79808b;
+  --primitive-gray-900: #5d6470;
+  --primitive-gray-1000: #4a505b;
+  --primitive-gray-1100: #393e47;
+  --primitive-gray-1200: #2c3037;
+  --primitive-gray-1300: #22252b;
+  --primitive-gray-1400: #1a1c21;
+  --primitive-gray-1700: #0d0e11;
+
+  --primitive-status-red-100: #f9e1e3;
+  --primitive-status-red-900: #a3202f;
+  --primitive-status-orange-100: #fbead5;
+  --primitive-status-orange-900: #9a5a1a;
+  --primitive-status-blue-100: #e6edf8;
+  --primitive-status-blue-900: #2c4f80;
+  --primitive-status-green-100: #e3f1e6;
+  --primitive-status-green-900: #2c6340;
+
+  /* The visitor's theme. restyle_view overwrites these on <html>. */
+  /* Slate indigo: a cool, muted accent that sits with the gray ramp. */
+  --theme-accent: #3a4f8c;
+  --theme-accent-ink: #f9fafb;
+  --theme-density: 1;
+  --theme-type: 1;
+
+  --radius: 0.375rem;
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+  --dur-slow: 360ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* A very light cool gray, not pure white; cards stay white so blocks
+     lift off it. The rail is a step darker. */
+  --background: var(--primitive-gray-50);
+  --foreground: var(--primitive-gray-1400);
+  --card: var(--primitive-white);
+  --card-foreground: var(--primitive-gray-1400);
+  --popover: var(--primitive-white);
+  --popover-foreground: var(--primitive-gray-1400);
+  --muted: var(--primitive-gray-200);
+  --muted-foreground: var(--primitive-gray-900);
+  --accent: var(--primitive-gray-300);
+  --accent-foreground: var(--primitive-gray-1400);
+  --secondary: var(--primitive-gray-300);
+  --secondary-foreground: var(--primitive-gray-1200);
+  --border: color-mix(in oklab, var(--primitive-gray-300) 88%, var(--primitive-gray-400));
+  --input: var(--primitive-gray-400);
+  --ring: var(--theme-accent);
+  --placeholder-foreground: var(--primitive-gray-600);
+  --label-foreground: var(--primitive-gray-700);
+  --subtext-foreground: color-mix(in oklab, var(--primitive-gray-900) 50%, var(--primitive-gray-800));
+  --link-foreground: var(--theme-accent);
+  --recessed-background: var(--primitive-gray-100);
+
+  /* Buttons take the accent pulled almost to black (#1e273e for slate). */
+  --primary: color-mix(in oklab, var(--theme-accent) 40%, var(--primitive-gray-1700));
+  --primary-dark: color-mix(in oklab, var(--theme-accent) 30%, var(--primitive-gray-1700));
+  --primary-foreground: var(--theme-accent-ink);
+  --destructive: var(--primitive-status-red-900);
+  --destructive-foreground: var(--primitive-white);
+
+  --accent-tint: color-mix(in oklab, var(--theme-accent) 9%, var(--card));
+  --accent-tint-border: color-mix(in oklab, var(--theme-accent) 30%, var(--card));
+  --surface-tinted: var(--accent-tint);
+  --surface-tinted-hover: color-mix(in oklab, var(--theme-accent) 15%, var(--card));
+  --border-selected: color-mix(in oklch, var(--primary) 30%, transparent);
+  --focus-ring: var(--theme-accent);
+  --chip-bg: var(--background);
+  --chip-border: var(--border);
+
+  /* ── Interactive states ─────────────────────────────────────────────────
+     How every control answers the pointer, tuned once here and applied by
+     the recipes in components/ds/interactive.ts. "On gray" is for controls
+     sitting on a gray ground (the rail, a gray panel header, a muted chip);
+     "raised" is for a lifted light control on gray. */
+  --ui-hover: var(--muted);
+  --ui-pressed: var(--accent);
+  --ui-hover-on-gray: var(--sidebar-accent);
+  --ui-pressed-on-gray: color-mix(in oklab, var(--sidebar-accent) 60%, var(--primitive-gray-500));
+  --ui-raised-hover: color-mix(in oklab, var(--background) 55%, var(--muted));
+  --ui-raised-pressed: color-mix(in oklab, var(--background) 25%, var(--muted));
+  --ui-focus: color-mix(in oklab, var(--focus-ring) 45%, transparent);
+  --primary-hover: color-mix(in oklab, var(--primary) 90%, var(--background));
+  --primary-pressed: color-mix(in oklab, var(--primary) 80%, var(--background));
+
+  --success: var(--primitive-status-green-100);
+  --success-foreground: var(--primitive-status-green-900);
+  --success-border: color-mix(in oklab, var(--primitive-status-green-900) 30%, var(--card));
+  --warning: var(--primitive-status-orange-100);
+  --warning-foreground: var(--primitive-status-orange-900);
+  --warning-border: color-mix(in oklab, var(--primitive-status-orange-900) 35%, var(--card));
+  --danger: var(--primitive-status-red-100);
+  --danger-foreground: var(--primitive-status-red-900);
+  --danger-border: color-mix(in oklab, var(--primitive-status-red-900) 35%, var(--card));
+  --info: var(--primitive-status-blue-100);
+  --info-foreground: var(--primitive-status-blue-900);
+  --info-border: color-mix(in oklab, var(--primitive-status-blue-900) 35%, var(--card));
+
+  --pill-success: var(--success);
+  --pill-success-dot: var(--success-foreground);
+  --pill-success-ink: var(--success-foreground);
+  --pill-info: var(--info);
+  --pill-info-dot: var(--info-foreground);
+  --pill-info-ink: var(--info-foreground);
+  --pill-warning: var(--warning);
+  --pill-warning-dot: var(--warning-foreground);
+  --pill-warning-ink: var(--warning-foreground);
+  --pill-neutral: var(--primitive-gray-300);
+  --pill-neutral-dot: var(--primitive-gray-900);
+  --pill-neutral-ink: var(--primitive-gray-900);
+  --pill-danger: var(--danger);
+  --pill-danger-dot: var(--danger-foreground);
+  --pill-danger-ink: var(--danger-foreground);
+  /* Category tags: hues with no status meaning (not success, warning or
+     info), so a badge reads as a kind of work, never as a state. */
+  --primitive-tag-plum: #6a3d8f;
+  --primitive-tag-teal: #0f6b6b;
+  --primitive-tag-cobalt: #2f5bd3;
+  --primitive-tag-clay: #a0482a;
+  --tag-plum: color-mix(in oklab, var(--primitive-tag-plum) 11%, var(--card));
+  --tag-plum-ink: color-mix(in oklab, var(--primitive-tag-plum) 88%, black);
+  --tag-teal: color-mix(in oklab, var(--primitive-tag-teal) 11%, var(--card));
+  --tag-teal-ink: color-mix(in oklab, var(--primitive-tag-teal) 88%, black);
+  --tag-cobalt: color-mix(in oklab, var(--primitive-tag-cobalt) 10%, var(--card));
+  --tag-cobalt-ink: color-mix(in oklab, var(--primitive-tag-cobalt) 80%, black);
+  --tag-clay: color-mix(in oklab, var(--primitive-tag-clay) 11%, var(--card));
+  --tag-clay-ink: color-mix(in oklab, var(--primitive-tag-clay) 88%, black);
+
+  --chart-1: var(--theme-accent);
+  --chart-2: var(--primitive-status-green-900);
+  --chart-3: var(--primitive-status-orange-900);
+  --chart-4: var(--primitive-gray-800);
+  --chart-5: var(--primitive-status-blue-900);
+
+  --sidebar: var(--primitive-gray-200);
+  --sidebar-foreground: var(--primitive-gray-1400);
+  --sidebar-primary: var(--theme-accent);
+  --sidebar-primary-foreground: var(--theme-accent-ink);
+  --sidebar-accent: color-mix(in oklab, var(--primitive-gray-300) 40%, var(--primitive-gray-400));
+  --sidebar-accent-foreground: var(--primitive-gray-1400);
+  --sidebar-border: var(--primitive-gray-500);
+  --sidebar-ring: var(--theme-accent);
+
+  --panel-shadow:
+    0 0 2px color-mix(in oklab, var(--primitive-gray-1700) 8%, transparent),
+    0 0 18px color-mix(in oklab, var(--primitive-gray-1700) 10%, transparent);
+  --lift-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+
+  --font-body: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ── Dark ─────────────────────────────────────────────────────────────────
+   The same cool family turned over: a near-black paper, the rail a step
+   lighter than the content, inks pulled up so every pairing keeps contrast. */
+[data-mode="dark"] {
+  --background: #15171b;
+  --foreground: #e8ebef;
+  --card: #1b1e23;
+  --card-foreground: #e8ebef;
+  --popover: #22252b;
+  --popover-foreground: #e8ebef;
+  --muted: #272a30;
+  --muted-foreground: #a9b0ba;
+  --accent: #2e323a;
+  --accent-foreground: #e8ebef;
+  --secondary: #2e323a;
+  --secondary-foreground: #cfd4db;
+  --border: #30343c;
+  --input: #3d424b;
+  --placeholder-foreground: #737a85;
+  --label-foreground: #8a919c;
+  --subtext-foreground: #9ca3ae;
+  --recessed-background: #191b20;
+  --link-foreground: color-mix(in oklab, var(--theme-accent) 55%, white);
+  --accent-tint: color-mix(in oklab, var(--theme-accent) 22%, var(--card));
+  --accent-tint-border: color-mix(in oklab, var(--theme-accent) 45%, var(--card));
+  --chip-bg: var(--card);
+
+  --success: #1f3326;
+  --success-foreground: #9fd3ae;
+  --warning: #3a2a17;
+  --warning-foreground: #f0bf86;
+  --danger: #3b1f1b;
+  --danger-foreground: #f0a497;
+  --info: #1d2a3b;
+  --info-foreground: #a9c3e6;
+  --pill-neutral: #2e323a;
+  --pill-neutral-dot: #a9b0ba;
+  --pill-neutral-ink: #cfd4db;
+  --tag-plum: color-mix(in oklab, var(--primitive-tag-plum) 30%, var(--card));
+  --tag-plum-ink: color-mix(in oklab, var(--primitive-tag-plum) 35%, white);
+  --tag-teal: color-mix(in oklab, var(--primitive-tag-teal) 30%, var(--card));
+  --tag-teal-ink: color-mix(in oklab, var(--primitive-tag-teal) 35%, white);
+  --tag-cobalt: color-mix(in oklab, var(--primitive-tag-cobalt) 28%, var(--card));
+  --tag-cobalt-ink: color-mix(in oklab, var(--primitive-tag-cobalt) 35%, white);
+  --tag-clay: color-mix(in oklab, var(--primitive-tag-clay) 30%, var(--card));
+  --tag-clay-ink: color-mix(in oklab, var(--primitive-tag-clay) 35%, white);
+  /* The near-black button would vanish on a near-black page. */
+  --primary: var(--theme-accent);
+  --primary-dark: color-mix(in oklab, var(--theme-accent) 82%, black);
+
+  --sidebar: #0f1114;
+  --sidebar-foreground: #e8ebef;
+  --sidebar-accent: #272a30;
+  --sidebar-accent-foreground: #f9fafb;
+  --sidebar-border: #30343c;
+  --ui-pressed-on-gray: #30343c;
+
+  --panel-shadow: 0 0 0 1px #272a30, 0 0 18px rgba(0, 0, 0, 0.4);
+  --lift-shadow: 0 0 0 1px #30343c, 0 1px 3px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────────
+   The kit scale every block shares. `--theme-type` scales it for visitors who
+   ask for larger or smaller text; `html` font-size carries the rest. */
+html {
+  font-size: calc(16px * var(--theme-type));
+}
+
+@utility body-base {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+@utility body-sm {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.429;
+}
+@utility body-sm-light {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.429;
+}
+@utility body-sm-semibold {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.429;
+}
+@utility body-xs {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.667;
+}
+@utility body-xs-semibold {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.333;
+}
+@utility heading-xs {
+  font-family: var(--font-heading);
+  letter-spacing: -0.019em;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility heading-sm {
+  font-family: var(--font-heading);
+  letter-spacing: -0.005em;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+@utility heading-md {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility kit-h1 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+}
+@utility kit-display {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 2.5rem;
+  letter-spacing: -0.015em;
+}
+@utility kit-h2 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  letter-spacing: -0.005em;
+}
+@utility kit-h3 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+@utility kit-p {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.375rem;
+}
+@utility kit-small {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+/* ── Density ───────────────────────────────────────────────────────────────
+   Spacing that should breathe with the visitor's density choice reads
+   `--space(n)`: n × 4px × density. Fixed chrome (rail rows, buttons) does not. */
+@utility p-d-* {
+  padding: calc(--value(integer) * 4px * var(--theme-density));
+}
+@utility px-d-* {
+  padding-inline: calc(--value(integer) * 4px * var(--theme-density));
+}
+@utility py-d-* {
+  padding-block: calc(--value(integer) * 4px * var(--theme-density));
+}
+@utility gap-d-* {
+  gap: calc(--value(integer) * 4px * var(--theme-density));
+}
+@utility space-y-d-* {
+  & > :not(:last-child) {
+    margin-block-end: calc(--value(integer) * 4px * var(--theme-density));
+  }
+}
+
+@utility w-rail-var {
+  width: var(--rail-width, 15rem);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Tailwind v4 leaves buttons on the default cursor. Anything clickable
+     points; a disabled control says so. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  [role="menuitemcheckbox"],
+  [role="option"],
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+.text-shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--placeholder-foreground) 0%,
+    var(--placeholder-foreground) 25%,
+    var(--muted-foreground) 50%,
+    var(--placeholder-foreground) 75%,
+    var(--placeholder-foreground) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-settle-in {
+  animation: settle-in var(--dur-med) var(--ease-out) both;
+}
+/* The same settle, arriving from above (a deck stepping back). */
+@keyframes settle-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-settle-down {
+  animation: settle-down var(--dur-med) var(--ease-out) both;
+}
+@keyframes rail-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* The inbox (components/inbox): a finished item's check pops in, the "up
+   next" bar fills over the pause before moving on, a newly added item
+   glows once, and inbox zero rains confetti. */
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.anim-pop-in {
+  animation: pop-in 420ms var(--ease-out) both;
+}
+@keyframes fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.anim-fill-x {
+  transform-origin: left;
+  animation: fill-x var(--advance-ms, 2400ms) linear both;
+}
+@keyframes added-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--primitive-tag-plum) 28%, transparent);
+  }
+}
+.anim-added {
+  animation: added-glow 1.6s var(--ease-out) 2;
+}
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--spin, 540deg));
+  }
+}
+.confetti-piece {
+  animation: confetti-fall var(--fall, 2.6s) cubic-bezier(0.2, 0.6, 0.4, 1) var(--delay, 0s) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-shimmer {
+    animation: none;
+    background: none;
+    color: var(--muted-foreground);
+  }
+  .anim-settle-in,
+  .anim-settle-down,
+  .anim-pop-in,
+  .anim-added {
+    animation: none;
+  }
+  .anim-fill-x {
+    animation: none;
+    transform: scaleX(1);
+  }
+  .confetti-piece {
+    display: none;
+  }
+}
+
+/* ── Agent prose ──────────────────────────────────────────────────────────── */
+.chat-markdown > * + * {
+  margin-top: 0.5rem;
+}
+.chat-markdown strong {
+  font-weight: 600;
+}
+.chat-markdown ul {
+  list-style: disc;
+  padding-left: 1.1rem;
+}
+.chat-markdown ol {
+  list-style: decimal;
+  padding-left: 1.1rem;
+}
+.chat-markdown li + li {
+  margin-top: 0.25rem;
+}
+.chat-markdown code {
+  background: var(--muted);
+  border-radius: 0.25rem;
+  padding: 0.08rem 0.3rem;
+  font-size: 0.85em;
+}
+.chat-markdown a {
+  color: var(--link-foreground);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  border-radius: 2px;
+  transition: text-decoration-thickness var(--dur-fast) var(--ease);
+}
+@media (hover: hover) {
+  .chat-markdown a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+.chat-markdown a:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+
+/* ── Scrollbars that appear only when you reach for them ───────────────── */
+.quiet-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.quiet-scroll:hover {
+  scrollbar-color: var(--primitive-gray-500) transparent;
+}
+
+/* Rich tooltips: 12px in on every side, 13px throughout. */
+[data-tooltip="rich"] {
+  padding: 12px;
+  font-size: 13px;
+  line-height: 18px;
+}
