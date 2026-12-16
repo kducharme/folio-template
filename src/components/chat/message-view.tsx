@@ -5,7 +5,7 @@ import { isToolUIPart, type UIMessage } from "ai";
 
 import { QuietSources } from "@/components/blocks/sources";
 import { Markdown } from "@/components/ds/markdown";
-import { forVisitor, LEAKED_REPLY_FALLBACK, replyWasOnlyLeak } from "@/lib/agent/visible-reply";
+import { ensureTextBeforeTools, forVisitor, LEAKED_REPLY_FALLBACK, NO_TEXT_FALLBACK, replyWasOnlyLeak } from "@/lib/agent/visible-reply";
 import { splitAttachment, splitCitation } from "@/lib/attachments";
 
 import { AgentRow } from "./agent-row";
@@ -18,6 +18,8 @@ export function MessageView({
   streaming,
   welcome = false,
   reaction = null,
+  photo = null,
+  replyFallbackText = NO_TEXT_FALLBACK,
 }: {
   message: UIMessage;
   streaming: boolean;
@@ -25,6 +27,10 @@ export function MessageView({
   reaction?: string | null;
   /** The agent's opening turn: a first impression, so no source lines or receipt. */
   welcome?: boolean;
+  /** Owner photo from content. Unset means no avatar. */
+  photo?: string | null;
+  /** Sentence used when the model returned only chips or blocks. */
+  replyFallbackText?: string;
 }) {
   if (message.role === "user") {
     const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
@@ -68,7 +74,7 @@ export function MessageView({
 
   /* Reasoning parts and narrated instructions are never shown. Nothing to
      show yet: render nothing, so the thinking indicator is the only avatar. */
-  const parts = forVisitor(message.parts);
+  const parts = ensureTextBeforeTools(forVisitor(message.parts), replyFallbackText);
   const toolName = (p: { type: string; toolName?: string }) =>
     (p.type === "dynamic-tool" ? (p.toolName ?? "") : p.type.replace(/^tool-/, "")).replace(/^mcp__[^_]+__/, "");
   const visible = parts.some(
@@ -77,7 +83,7 @@ export function MessageView({
   if (!visible) {
     if (!streaming && replyWasOnlyLeak(message.parts)) {
       return (
-        <AgentRow>
+        <AgentRow photo={photo}>
           <Markdown>{LEAKED_REPLY_FALLBACK}</Markdown>
         </AgentRow>
       );
@@ -105,5 +111,5 @@ export function MessageView({
       {!streaming && !welcome ? <Receipt message={message} /> : null}
     </div>
   );
-  return <AgentRow>{welcome ? <QuietSources>{body}</QuietSources> : body}</AgentRow>;
+  return <AgentRow photo={photo}>{welcome ? <QuietSources>{body}</QuietSources> : body}</AgentRow>;
 }

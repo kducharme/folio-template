@@ -1,10 +1,13 @@
+import type { UIMessage } from "ai";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
   LEAKED_REPLY_FALLBACK,
   containsLeakedReasoning,
+  ensureTextBeforeTools,
   forVisitor,
+  replyFallback,
   replyWasOnlyLeak,
   sanitizeAssistantMessage,
   stripLeakedReasoning,
@@ -59,5 +62,31 @@ describe("stripLeakedReasoning", () => {
     assert.equal(replyWasOnlyLeak([{ type: "text", text: LEAKED_MONOLOGUE }]), true);
     assert.equal(onlyLeak.parts.map((part) => (part.type === "text" ? part.text : "")).join(""), LEAKED_REPLY_FALLBACK);
     assert.equal(containsLeakedReasoning(onlyLeak.parts.map((part) => (part.type === "text" ? part.text : "")).join("")), false);
+  });
+
+  it("puts a sentence before suggestion chips when the model sent none", () => {
+    const chips = [
+      {
+        type: "tool-suggest_questions",
+        toolCallId: "c",
+        state: "output-available",
+        input: { questions: ["Tell me about your work"] },
+      },
+    ];
+    const saved = sanitizeAssistantMessage(
+      { id: "m", role: "assistant", parts: chips as UIMessage["parts"] },
+      replyFallback("Hi"),
+    );
+    assert.equal(saved.parts[0]?.type, "text");
+    assert.match(saved.parts[0] && saved.parts[0].type === "text" ? saved.parts[0].text : "", /Hi\./);
+    assert.equal(saved.parts[1]?.type, "tool-suggest_questions");
+
+    const already = ensureTextBeforeTools([
+      { type: "text", text: "Here's the short version." },
+      { type: "tool-suggest_questions" },
+    ]);
+    assert.equal(already.filter((part) => part.type === "text").length, 1);
+    assert.equal(replyFallback("thanks"), "You're welcome. What else would you like to know?");
+    assert.match(replyFallback("hey!"), /Hi\./);
   });
 });

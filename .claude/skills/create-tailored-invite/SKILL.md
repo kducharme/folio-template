@@ -51,6 +51,8 @@ Header: `Authorization: Bearer $REPORT_API_TOKEN` and `content-type: application
 
 The body is `inviteBody` in `src/lib/lead-intake.ts`. Extra keys are rejected. `research` is the JSON object from `research/<slug>.json` (not a string).
 
+`research.plan` is required. Every step needs a `rationale`. The API returns `422` without them. The plan is the one the research skill wrote from the portfolio assessment: variable length, specific titles, not "Agent work" / "The work" / "Close". A plain invite omits `research` and is a different skill.
+
 ```json
 {
   "name": "Recipient Name",

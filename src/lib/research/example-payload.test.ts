@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { accept, researchInput } from "@/lib/research/package";
+import { accept, generatedPlanError, researchInput } from "@/lib/research/package";
 
 const root = join(import.meta.dirname, "../../..");
 
@@ -19,6 +19,7 @@ describe("tailored invite example", () => {
 
   it("accepts the research package", () => {
     const research = researchInput.parse(payload.research);
+    assert.equal(generatedPlanError(research), null);
     const taken = accept(research, null, "replace", "assistant");
     assert.equal(taken.ok, true);
     if (taken.ok) assert.equal(taken.research.audience.length, 1);

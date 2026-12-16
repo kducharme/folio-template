@@ -107,14 +107,14 @@ function Lead({ invite, research, origin }: { invite: Invite; research: Research
           </>
         ) : (
           <p className="kit-small text-muted-foreground">
-            No research yet. Visitors follow the default plan (introduction, agent work, projects, close) until your
-            assistant sends a package (PATCH /api/agent/invites/{invite.id}/research).
+            No research yet. Visitors follow a fallback plan named after the case studies until your
+            assistant sends a package with a plan (PATCH /api/agent/invites/{invite.id}/research).
           </p>
         )}
         {steps.length ? (
           <List label="Conversation plan" items={steps.map((step) => `${step.title}: ${step.goal}`)} />
         ) : (
-          <p className="kit-small text-muted-foreground">Default plan: introduction, agent work, projects, close.</p>
+          <p className="kit-small text-muted-foreground">No researched plan. The visitor sees a fallback named after the case studies.</p>
         )}
       </div>
     </details>

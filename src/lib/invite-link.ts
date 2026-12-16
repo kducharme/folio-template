@@ -88,20 +88,12 @@ export function researchFromDraft(draft: InviteDraft): ResearchInput | null {
   if (!draft.welcome && !draft.company && !draft.role && draft.projects.length === 0) return null;
   const welcome = draft.welcome || `Thanks for looking at my work${draft.company ? `, ${draft.company}` : ""}.`;
   const roleLine = [draft.role, draft.company].filter(Boolean).join(" at ");
+  /* No plan here. The admin form does not assess the portfolio. The visitor
+     gets the fallback plan, which names the highlighted case studies. */
   return {
     roleSummary: clip(roleLine ? `${roleLine}. ${welcome}` : welcome, 3000),
     ...(draft.company ? { company: draft.company } : {}),
     ...(draft.projects.length ? { emphasis: [`Lead with these case studies: ${draft.projects.join(", ")}`.slice(0, 300)] } : {}),
-    plan: [
-      { id: "intro", title: "Hello", goal: clip(welcome, 500) },
-      {
-        id: "work",
-        title: "The work",
-        goal: "Walk through the case studies that match this role.",
-        ...(draft.projects.length ? { projectSlugs: draft.projects } : {}),
-      },
-      { id: "close", title: "Close", goal: "Invite them to write." },
-    ],
     agentInstructions: clip(
       `${welcome} Speak in the first person. ${draft.projects.length ? `Bring up ${draft.projects.join(", ")} before other work.` : ""} Do not invent metrics.`,
       2000,

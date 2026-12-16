@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { customItem, merge, researchInput, screen, fromInput } from "./package";
+import { customItem, generatedPlanError, merge, researchInput, screen, fromInput } from "./package";
 
 test("unknown fields are rejected, at any depth", () => {
   const top = researchInput.safeParse({ roleSummary: "x", favoriteColor: "blue" });
@@ -93,4 +93,16 @@ test("merge replaces what's sent, adds to the lists, and keeps one of each line"
   assert.equal(next.audience.length, 2);
   assert.equal(next.by, "admin");
   assert.ok(next.audience.every((f) => f.id));
+});
+
+test("a research package needs an assessed plan, and every step needs a rationale", () => {
+  assert.equal(generatedPlanError(null), null);
+  assert.match(generatedPlanError({}) ?? "", /research\.plan is required/);
+  assert.match(generatedPlanError({ plan: [{ title: "Citations in AI Assist" }] }) ?? "", /rationale/);
+  assert.equal(
+    generatedPlanError({
+      plan: [{ title: "Citations in AI Assist", rationale: "The posting asks for sources the director can check." }],
+    }),
+    null,
+  );
 });

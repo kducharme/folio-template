@@ -5,6 +5,21 @@ import type { UIMessage } from "ai";
 export const LEAKED_REPLY_FALLBACK =
   "I can walk you through the work. Which project should we start with?";
 
+/** Shown when a turn has blocks or chips and no sentence. A greeting gets a
+ *  greeting; anything else gets a short offer to start. */
+export const NO_TEXT_FALLBACK = "I can walk you through the work. Where should we start?";
+
+export function replyFallback(visitorText: string): string {
+  const t = visitorText.trim().toLowerCase().replace(/[!?.…]+$/g, "").trim();
+  if (/^(hi|hey|hello|hiya|yo|howdy|good morning|good afternoon|good evening)$/.test(t)) {
+    return "Hi. What would you like to look at?";
+  }
+  if (/^(thanks|thank you|thankyou|thx|ty|cheers|appreciate it)$/.test(t)) {
+    return "You're welcome. What else would you like to know?";
+  }
+  return NO_TEXT_FALLBACK;
+}
+
 /** Phrases that only appear when a model narrates its instructions. A normal
  *  answer about the work does not contain them. */
 const LEAK_MARKERS: readonly RegExp[] = [
@@ -87,10 +102,20 @@ export function replyWasOnlyLeak(parts: readonly Part[]): boolean {
   );
 }
 
-export function sanitizeAssistantMessage(message: UIMessage): UIMessage {
+/** A turn that is only tools (suggestion chips, a card) gets a sentence in
+ *  front. A turn that already has text is left as it is. */
+export function ensureTextBeforeTools<T extends Part>(parts: readonly T[], fallback = NO_TEXT_FALLBACK): T[] {
+  const hasText = parts.some((part) => part.type === "text" && (part.text ?? "").trim());
+  if (hasText) return [...parts];
+  const hasTool = parts.some((part) => part.type.startsWith("tool-") || part.type === "dynamic-tool");
+  if (!hasTool) return [...parts];
+  return [{ type: "text", text: fallback, state: "done" } as unknown as T, ...parts];
+}
+
+export function sanitizeAssistantMessage(message: UIMessage, fallback = NO_TEXT_FALLBACK): UIMessage {
   if (message.role !== "assistant") return message;
   if (replyWasOnlyLeak(message.parts)) {
     return { ...message, parts: [{ type: "text", text: LEAKED_REPLY_FALLBACK, state: "done" }] };
   }
-  return { ...message, parts: forVisitor(message.parts) };
+  return { ...message, parts: ensureTextBeforeTools(forVisitor(message.parts), fallback) as UIMessage["parts"] };
 }

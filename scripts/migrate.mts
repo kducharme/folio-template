@@ -1,6 +1,9 @@
 /* Applies the SQL in /drizzle to the database in DATABASE_URL (or
    POSTGRES_URL). Runs before every production build; with no URL set it does
-   nothing, since local dev migrates its embedded database on first connect. */
+   nothing, since local dev migrates its embedded database on first connect.
+   After migrating, refreshes the public OnBoard sample invite's plan when
+   that invite exists. The password and slug stay as they are. */
+import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { migrate } from "drizzle-orm/neon-http/migrator";
@@ -21,6 +24,16 @@ if (process.env.VERCEL_ENV === "preview" && process.env.PREVIEW_DATABASE_ISOLATE
 if (!url) {
   console.log("[migrate] No DATABASE_URL; skipping (local dev uses the embedded database).");
 } else {
-  await migrate(drizzle({ client: neon(url) }), { migrationsFolder: "./drizzle" });
+  const sql = neon(url);
+  await migrate(drizzle({ client: sql }), { migrationsFolder: "./drizzle" });
   console.log("[migrate] Database is up to date.");
+  const plan = JSON.parse(readFileSync(new URL("./onboard-sample-plan.json", import.meta.url), "utf8"));
+  const updated = await sql`
+    update invites
+    set research = jsonb_set(research, '{plan}', ${JSON.stringify(plan)}::jsonb, true),
+        research_at = now()
+    where slug = 'onboard-sample' and research is not null
+    returning slug
+  `;
+  console.log(`[migrate] onboard-sample plan ${updated.length ? "updated" : "not found"}`);
 }

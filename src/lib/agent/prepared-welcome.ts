@@ -23,11 +23,11 @@ import { researchFor } from "@/lib/research/store";
 import type { Teaser } from "./invite-teaser";
 import { activeLearnings } from "./learnings";
 import { modelIdFor } from "./chat-backend";
-import { replyWasOnlyLeak, sanitizeAssistantMessage } from "./visible-reply";
+import { NO_TEXT_FALLBACK, replyWasOnlyLeak, sanitizeAssistantMessage } from "./visible-reply";
 import { agentModel } from "./model";
 import { staticInstructions, visitorInstructions } from "./system-prompt";
 import { buildTools } from "./tools";
-import { dropTrailingPointer, endAtQuestions, stopAtComplete, stopAtQuestions } from "./turn-end";
+import { dropTrailingPointer, endAtQuestions, ensureReplyText, stopAtComplete, stopAtQuestions } from "./turn-end";
 
 /* ── The prepared welcome ─────────────────────────────────────────────────────
    For someone the designer invited about a role, the opening of their "Why the designer, for
@@ -96,7 +96,7 @@ export async function prepareWelcome(inviteId: string): Promise<PreparedWelcome 
     messages: await convertToModelMessages([opening], { tools }),
     tools: agent.tools,
     stopWhen: [isStepCount(5), stopAtQuestions, stopAtComplete],
-    experimental_transform: [endAtQuestions(), dropTrailingPointer()],
+    experimental_transform: [ensureReplyText(NO_TEXT_FALLBACK), endAtQuestions(), dropTrailingPointer()],
     reasoning: "none",
   });
 

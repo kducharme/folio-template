@@ -1,0 +1,30 @@
+[
+  {
+    "id": "citations",
+    "title": "Citations in AI Assist",
+    "goal": "Northstar Assistant shows its work and cites the records behind an answer, the same trust pattern as OnBoard's AI Assist on board books.",
+    "rationale": "The posting asks for verifiable AI: source citations and confidence. OnBoard's site says AI Assist answers from board books, minutes, and meeting history and attaches sources. Northstar Assistant's review surfaces cite source records. That is the strongest match, so it is first.",
+    "projectSlugs": ["northstar-assistant"]
+  },
+  {
+    "id": "human-review",
+    "title": "Tasks with human review",
+    "goal": "A guided coworker proposes a multi-step task and waits for accept, edit, or reject.",
+    "rationale": "The role sets direction for agentic workflows that finish multi-step governance tasks, with human review, editing, undo, and graceful failure. Northstar Assistant's run-with-review is that evidence. Same case study, second step, because the ask is different from citations.",
+    "projectSlugs": ["northstar-assistant"]
+  },
+  {
+    "id": "activation",
+    "title": "Onboarding and activation",
+    "goal": "A first project that reaches value in one session, instead of a setup checklist.",
+    "rationale": "The posting asks for product-led growth: onboarding, activation, and in-product adoption. Onboarding Redesign is the case study that matches. Insights Dashboard is a weaker fit for board governance, so it is not its own step.",
+    "projectSlugs": ["northstar-onboarding"]
+  },
+  {
+    "id": "role",
+    "title": "This principal role",
+    "goal": "Speak to design direction for the AI suite, remote in the US, then ask them to email alex@example.com.",
+    "rationale": "Close on the posting, not a generic goodbye. The role reports to the VP of Design and partners with the Chief Product Officer. About says about eight years, not the posting's ten. The ask is email, not a calendar link. The posting names no hiring manager.",
+    "projectSlugs": []
+  }
+]

@@ -41,10 +41,28 @@ export const planStepInput = z
   .object({
     id: z.string().trim().min(1).max(80),
     title: z.string().trim().min(1).max(120),
+    /** What the visitor may see on the current step. */
     goal: z.string().trim().min(1).max(500),
+    /** Why this step is here. The chat agent uses it. The visitor does not see it. */
+    rationale: z.string().trim().min(1).max(500).optional(),
     projectSlugs: z.array(z.string().trim()).max(10).optional(),
   })
   .strict();
+
+/** When a research package is sent, it must include the assessed plan.
+ *  A plain invite omits research and gets the fallback plan instead. */
+export function generatedPlanError(research: { plan?: { title?: string; rationale?: string }[] } | null | undefined): string | null {
+  if (!research) return null;
+  if (!research.plan?.length) {
+    return "research.plan is required. Read the portfolio against the role, then write one step per piece of evidence. The count and order come from that assessment, not a fixed four.";
+  }
+  for (const step of research.plan) {
+    if (!step.rationale?.trim()) {
+      return `The step "${step.title || "untitled"}" needs a rationale: why this evidence matters for the role. The visitor does not see it; the chat agent does.`;
+    }
+  }
+  return null;
+}
 
 export const researchInput = z
   .object({
@@ -54,8 +72,8 @@ export const researchInput = z
     emphasis: z.array(short).max(12).optional(),
     avoid: z.array(short).max(12).optional(),
     tone: z.string().trim().max(300).optional(),
-    /** Ordered list of conversation steps to guide the visitor through.
-     *  Should start with intro, lead with agent work, include relevant projects, end with close. */
+    /** Steps written after comparing the portfolio to the role. Required when
+     *  this package is sent to the invite API. Count and order are not fixed. */
     plan: z.array(planStepInput).min(1).max(12).optional(),
     /** Custom instructions for the agent's tone and emphasis for this invite. */
     agentInstructions: z.string().trim().max(2000).optional(),

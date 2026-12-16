@@ -3,7 +3,7 @@ import { z } from "zod";
 import { approveAccessRequest, toJson } from "@/lib/access-requests";
 import { approveBody, finishLead, inboxSummary } from "@/lib/lead-intake";
 import { authorize, invalid, json, parseDate } from "@/lib/machine-api";
-import { accept } from "@/lib/research/package";
+import { accept, generatedPlanError } from "@/lib/research/package";
 
 /* Approves a pending access request: their lead is created from what they
    wrote (lib/leads), with anything in the body added (company, role,
@@ -32,6 +32,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/agent/acces
   const parsed = approveBody.safeParse(raw);
   if (!parsed.success) return invalid(parsed.error);
   const d = parsed.data;
+  const planError = generatedPlanError(d.research);
+  if (planError) return json({ error: planError }, 422);
   const expiresAt = parseDate(d.expiresAt);
   if (expiresAt === null) return json({ error: "expiresAt must be an ISO date" }, 400);
 

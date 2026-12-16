@@ -23,8 +23,8 @@ import { staticInstructions, visitorInstructions } from "@/lib/agent/system-prom
 import { buildTools } from "@/lib/agent/tools";
 import type { Teaser } from "@/lib/agent/invite-teaser";
 import { describeShown, shownIn } from "@/lib/agent/shown";
-import { dropTrailingPointer, endAtQuestions, stopAtComplete, stopAtQuestions } from "@/lib/agent/turn-end";
-import { sanitizeAssistantMessage } from "@/lib/agent/visible-reply";
+import { dropTrailingPointer, endAtQuestions, ensureReplyText, stopAtComplete, stopAtQuestions } from "@/lib/agent/turn-end";
+import { replyFallback, sanitizeAssistantMessage } from "@/lib/agent/visible-reply";
 import { visitorMemory } from "@/lib/agent/visitor-context";
 import { loadMessages, loadVisitorMessages, plainText, saveMessages } from "@/lib/chat-store";
 import { ensureInbox, getItem, INTRO, openItem, threadForItem } from "@/lib/inbox";
@@ -164,10 +164,8 @@ export async function POST(request: Request) {
     activeLearnings(),
   ]);
   
-  // Initialize plan progress if a plan exists
-  const planProgress = research?.plan && research.plan.length > 0 
-    ? initializePlanProgress(research) 
-    : null;
+  const planProgress = initializePlanProgress(research);
+  const fallback = replyFallback(welcome ? "" : text);
   
   const agent = await agentModel(
     {
@@ -200,7 +198,7 @@ export async function POST(request: Request) {
     stopWhen: [isStepCount(5), stopAtQuestions, stopAtComplete],
     /* Nothing after the closing chips, then even pacing: words arrive
        steadily instead of in bursts. */
-    experimental_transform: [endAtQuestions(), dropTrailingPointer(), smoothStream({ delayInMs: 12, chunking: "word" })],
+    experimental_transform: [ensureReplyText(fallback), endAtQuestions(), dropTrailingPointer(), smoothStream({ delayInMs: 12, chunking: "word" })],
     /* Don't spend the turn in a reasoning channel. Visitors only see text. */
     reasoning: "none",
   });
@@ -249,7 +247,7 @@ export async function POST(request: Request) {
         return undefined;
       },
       onEnd: async ({ responseMessage }) => {
-        const saved = sanitizeAssistantMessage(responseMessage);
+        const saved = sanitizeAssistantMessage(responseMessage, fallback);
         await saveMessages(thread.id, [saved]);
         const meta = (responseMessage.metadata ?? {}) as Record<string, number | string | null>;
         const db = await getDb();

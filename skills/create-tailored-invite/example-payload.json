@@ -22,20 +22,17 @@
     "tone": "Plain and first person.",
     "plan": [
       {
-        "id": "intro",
-        "title": "Hello",
-        "goal": "A short first-person introduction."
-      },
-      {
-        "id": "agent-work",
-        "title": "Relevant work",
-        "goal": "The case study that best matches a product-design role.",
+        "id": "assistant",
+        "title": "Northstar Assistant",
+        "goal": "The guided coworker: it proposes a task, shows its work, and asks for review.",
+        "rationale": "The practice role asks for product design on an AI feature. This is the only case study that matches, so it is its own step rather than a tour.",
         "projectSlugs": ["northstar-assistant"]
       },
       {
-        "id": "close",
-        "title": "Close",
-        "goal": "Ask them to email. No scheduling link."
+        "id": "note",
+        "title": "A note back",
+        "goal": "Ask them to email. No scheduling link.",
+        "rationale": "End on a direct note. Onboarding and the insights dashboard did not earn a step for this fixture role."
       }
     ],
     "agentInstructions": "Speak in the first person. Close by offering email. Do not make LinkedIn the ask. Do not mention a calendar link."

@@ -670,7 +670,7 @@ export function buildTools(ctx: AgentToolContext) {
       /* Always the last thing in a turn. */
       toModelOutput: () => ({ type: "text", value: "The questions are showing. Your turn is finished: write nothing else." }),
       description:
-        "Offer two or three follow-up questions as tappable chips. Write them in the visitor's voice and keep each short: three to six words, about 32 characters at most, since they show in full, only about things the content can actually answer. Use it at the end of a welcome or when the visitor seems unsure what to ask.",
+        "Offer two or three follow-up questions as tappable chips, only after you have written a sentence in this turn. Write them in the visitor's voice and keep each short: three to six words, about 32 characters at most, since they show in full, only about things the content can actually answer. Use it at the end of a welcome or when the visitor seems unsure what to ask. Never call it as the whole reply.",
       inputSchema: z.object({
         questions: z.array(z.string().min(3).max(60)).min(2).max(3),
       }),

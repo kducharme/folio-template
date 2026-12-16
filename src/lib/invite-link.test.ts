@@ -45,7 +45,8 @@ describe("researchFromDraft", () => {
     const draft = parseInviteDraft({ company: "Northwind", role: "Designer", welcome: "Hello.", projects: "northstar-assistant" });
     const research = researchFromDraft(draft);
     assert.ok(research);
-    assert.deepEqual(research?.plan?.[1]?.projectSlugs, ["northstar-assistant"]);
+    assert.equal(research?.plan, undefined);
+    assert.match(research?.emphasis?.[0] ?? "", /northstar-assistant/);
     const query = inviteDraftQuery(draft);
     assert.match(query, /welcome=Hello/);
     assert.match(query, /projects=northstar-assistant/);

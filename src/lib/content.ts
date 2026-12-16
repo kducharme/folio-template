@@ -70,6 +70,9 @@ const aboutMeta = z.object({
   /** The owner's own mark, a path in /public or an http(s) URL.
    *  Unset means the sign-in page shows a company logo on its own. */
   logo: z.string().optional(),
+  /** A photo of the owner, a path in /public or an http(s) URL.
+   *  Unset means the chat shows no agent avatar. */
+  photo: z.string().optional(),
 });
 
 export type About = z.infer<typeof aboutMeta> & { sections: ProjectSection[]; raw: string };

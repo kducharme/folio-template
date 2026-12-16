@@ -114,7 +114,7 @@ export function LoginScreen({
       {/* Inset 12px from the top, right and bottom, like the app's chat panel. */}
       <aside aria-label="A preview of the portfolio agent" className="hidden min-h-0 p-3 pl-0 md:flex">
         <div className="bg-sidebar flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md py-12">
-          <AgentPreview data={previewData(teaser)} />
+          <AgentPreview data={previewData(teaser)} photo={ownerMarkSrc(getAbout().photo)} />
         </div>
       </aside>
     </main>

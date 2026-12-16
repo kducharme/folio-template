@@ -77,39 +77,44 @@ export async function GET(request: Request) {
                   minItems: 1,
                   maxItems: 12,
                   description:
-                    "NEW: Ordered conversation steps to guide the visitor. Should start with intro, lead with the most relevant projects from the portfolio content, and end with a close step. Order is relevance-first and adapts to visitor questions.",
+                    "Required when research is sent. Steps written after comparing the whole portfolio to the role. Count and order come from that assessment, not a fixed four. Each step needs a rationale.",
                   items: {
                     type: "object",
-                    required: ["id", "title", "goal"],
+                    required: ["id", "title", "goal", "rationale"],
                     properties: {
                       id: {
                         type: "string",
                         minLength: 1,
                         maxLength: 80,
-                        description: "Unique identifier for this step (e.g. 'intro', 'agent-work', 'close')",
+                        description: "Stable id for this step",
                       },
                       title: {
                         type: "string",
                         minLength: 1,
                         maxLength: 120,
-                        description: "Short title shown in the plan panel",
+                        description: "Short title the visitor reads in the plan panel. Name the evidence, not a slot like Agent work or Close.",
                       },
                       goal: {
                         type: "string",
                         minLength: 1,
                         maxLength: 500,
-                        description: "What this step should cover or accomplish",
+                        description: "One or two sentences the visitor may see on the current step",
+                      },
+                      rationale: {
+                        type: "string",
+                        minLength: 1,
+                        maxLength: 500,
+                        description: "Why this step is here, for the chat agent. The visitor does not see it.",
                       },
                       projectSlugs: {
                         type: "array",
                         maxItems: 10,
                         items: { type: "string" },
                         optional: true,
-                        description: "Project slugs relevant to this step",
+                        description: "Case-study slugs that are the evidence for this step",
                       },
                     },
                   },
-                  optional: true,
                 },
                 agentInstructions: {
                   type: "string",
@@ -274,46 +279,38 @@ export async function GET(request: Request) {
           tone: "Professional but warm, focus on concrete examples",
           plan: [
             {
-              id: "intro",
-              title: "Introduction",
-              goal: "Introduce the designer's background and current focus from the about content",
+              id: "assistant",
+              title: "Northstar Assistant",
+              goal: "The guided coworker: it proposes a task, shows its work, and asks for review.",
+              rationale: "The role is an AI product. This is the case study that matches. It earns its own step.",
+              projectSlugs: ["northstar-assistant"],
             },
             {
-              id: "featured-work",
-              title: "Featured project",
-              goal: "Walk through a flagship case study from the portfolio",
-              projectSlugs: ["northstar-platform"],
-            },
-            {
-              id: "close",
-              title: "Get to know them more",
-              goal: "Warm invitation to connect via email or LinkedIn from the about page",
+              id: "note",
+              title: "A note back",
+              goal: "Ask them to email. No scheduling link.",
+              rationale: "End on the posting's next step. Email is the ask. No second case study earned a step.",
             },
           ],
           agentInstructions:
             "Emphasize platform thinking and zero-to-one work. Lead with the featured case studies in the content. Focus on collaboration with engineering. Keep it conversational but show depth through specific examples.",
         },
       },
-      withoutPlan: {
+      plainInvite: {
         name: "John Doe",
         email: "john@startup.com",
         company: "Startup Inc",
         role: "Product Designer",
-        research: {
-          emphasis: ["Agent products", "Design systems"],
-          tone: "Casual and direct",
-        },
-        // Without explicit plan, a default plan will be generated from the knowledge base
       },
     },
     backwardCompatibility:
-      "Every visitor gets one continuous chat. research.plan tailors the steps; when it is omitted, a default plan is introduction, agent work, projects, then close.",
+      "Every visitor gets one continuous chat. A research package must include plan, with a rationale on every step. Omit research for a plain invite. That visitor gets a fallback plan whose titles name the case studies.",
     notes: [
-      "The plan guides the conversation but doesn't restrict it - the agent follows visitor questions naturally",
-      "Steps are checked off automatically as their goals are covered",
-      "A sensible default plan is generated if none is provided",
-      "The close step should always invite email contact, NO Calendly or booking links",
-      "Plan is shown in a 'Personalized for you' panel, visible but not intrusive",
+      "Write the plan after assessing the portfolio against the role. Step count and order come from the evidence, not a fixed four.",
+      "The rationale is for the chat agent. The visitor sees the title, and the goal on the current step.",
+      "The plan guides the conversation but doesn't restrict it. The agent follows visitor questions.",
+      "The last step should invite email contact. No Calendly or booking links.",
+      "Plan titles show in the Personalized for you panel.",
     ],
   });
 }

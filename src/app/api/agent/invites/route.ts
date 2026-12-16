@@ -4,7 +4,7 @@ import { finishLead, inboxSummary, inviteBody } from "@/lib/lead-intake";
 import { createLead } from "@/lib/leads";
 import { listInvites, SITE_URL } from "@/lib/invites";
 import { authorize, invalid, json, parseDate, readJson } from "@/lib/machine-api";
-import { accept } from "@/lib/research/package";
+import { accept, generatedPlanError } from "@/lib/research/package";
 
 /* POST creates a lead from what the owner's assistant sends: the visitor, their
    invite with a unique link (/i/<slug>) and password, the company, job and
@@ -32,6 +32,8 @@ export async function POST(request: Request) {
   const parsed = inviteBody.safeParse(raw);
   if (!parsed.success) return invalid(parsed.error);
   const d = parsed.data;
+  const planError = generatedPlanError(d.research);
+  if (planError) return json({ error: planError }, 422);
   const expiresAt = parseDate(d.expiresAt);
   if (expiresAt === null) return json({ error: "expiresAt must be an ISO date" }, 400);
   if (expiresAt && expiresAt <= new Date()) return json({ error: "expiresAt is in the past" }, 400);

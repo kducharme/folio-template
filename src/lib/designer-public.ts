@@ -4,6 +4,8 @@ export type DesignerBranding = {
   name: string;
   firstName: string;
   title: string;
+  /** A photo from content. Null when the owner has not set one. */
+  photo: string | null;
 };
 
 export const AVATAR_PATH =

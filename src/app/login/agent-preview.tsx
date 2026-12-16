@@ -136,7 +136,7 @@ function finished(all: Round[]): Item[] {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function AgentPreview({ data }: { data: PreviewData }) {
+export function AgentPreview({ data, photo = null }: { data: PreviewData; photo?: string | null }) {
   const [items, setItems] = useState<Item[]>([]);
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -271,7 +271,7 @@ export function AgentPreview({ data }: { data: PreviewData }) {
             </div>
           ) : null}
           {turn.agent.length || live ? (
-            <AgentRow className="anim-settle-in">
+            <AgentRow className="anim-settle-in" photo={photo}>
               <div className="flex flex-col gap-4">
                 {turn.agent.map((it) => (
                   <div key={it.id} className="anim-settle-in">

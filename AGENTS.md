@@ -2,7 +2,7 @@
 
 **Start here.** If the person wants their own portfolio, they can say **“set up my folio.”** Follow `skills/folio-setup/SKILL.md` with them. Do not skip ahead, do not print secrets, and resume from `.folio/setup-state.json` when it exists.
 
-Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and talk in one continuous chat guided by a plan (introduction, agent work, projects, close). The link to share is `/i/<slug>#k=<password>`: the fragment fills the password on the welcome page, the visitor taps Sign in, and the browser never sends the fragment. The page without the key still works if they type the password. Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
+Folio is a Next.js portfolio where a designer’s work, story, and knowledge base power an AI chat agent. Visitors sign in with a shared password or a personal invite link (`/i/<slug>`), explore case studies from Markdown, and talk in one continuous chat guided by a plan. The link to share is `/i/<slug>#k=<password>`: the fragment fills the password on the welcome page, the visitor taps Sign in, and the browser never sends the fragment. The page without the key still works if they type the password. Owners use `/admin` as a job tracker and invite console; automation uses the machine API at `/api/agent/*`. The **starter template** ships with placeholder designer **Alex Rivera** — replace `content/` and env-driven settings with the real owner’s details.
 
 ## Skills
 
@@ -174,9 +174,30 @@ Follow in order. **Ask the human only** for secrets you cannot invent (API keys,
 
 ---
 
+## Conversation plan
+
+A tailored invite's plan is written in three steps. Do not start from a fixed four (introduction, agent work, projects, close).
+
+1. **Research the company and role** from public pages. Skill: `research-company`.
+2. **Assess the whole portfolio** against what that recruiter needs. Read `content/projects/`, `content/about.md`, and `content/knowledge/`. For each case study, say whether it is strong evidence, weak evidence, or not worth a step.
+3. **Write `research.plan` from that assessment.** One step per piece of evidence. The count and the order come from the assessment. A single case study can be two steps when the posting asks two different things. Skip a case study that does not earn a step.
+
+Each step has:
+
+| Field | Who sees it | What to write |
+| --- | --- | --- |
+| `title` | Visitor, in "Personalized for you" | A short readable title about the evidence. Not "Agent work", "The work", or "Close". |
+| `goal` | Visitor, on the current step | One or two sentences. |
+| `rationale` | Chat agent only | Why this step matters for this company and role, and which case study proves it. |
+| `projectSlugs` | Agent | Real slugs from `content/projects/`. |
+
+`POST /api/agent/invites` and `POST /api/agent/access-requests/:id/approve` reject a `research` object that has no plan, or a plan step with no rationale. Omit `research` for a plain invite. `generateDefaultPlan` in `src/lib/plan.ts` is only the fallback when no plan was stored. Its titles name the person and the case studies.
+
+The last step should address the role and ask them to email. No Calendly. Do not invent metrics.
+
 ## Machine API (summary)
 
-`Authorization: Bearer $REPORT_API_TOKEN` on all `/api/agent/*` routes. Key flows: `POST /api/agent/invites` (create lead + invite, with an optional `research` package), `GET /api/agent/invites`, `GET /api/agent/jobs`, `GET /api/agent/report`, access-request approve/deny. A create or approve response includes `magicUrl` (the link to send), plus `url` and `password` if they want the visitor to type it. Schema: `src/lib/lead-intake.ts` (`inviteBody`) and `src/lib/research/package.ts` (`researchInput`). Skills: `create-tailored-invite`, `create-invite`, `track-applications`.
+`Authorization: Bearer $REPORT_API_TOKEN` on all `/api/agent/*` routes. Key flows: `POST /api/agent/invites` (create lead + invite; a `research` package must include `plan` with a rationale on every step), `GET /api/agent/invites`, `GET /api/agent/jobs`, `GET /api/agent/report`, access-request approve/deny. A create or approve response includes `magicUrl` (the link to send), plus `url` and `password` if they want the visitor to type it. Schema: `src/lib/lead-intake.ts` (`inviteBody`) and `src/lib/research/package.ts` (`researchInput`, `generatedPlanError`). Skills: `research-company`, `create-tailored-invite`, `create-invite`, `track-applications`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

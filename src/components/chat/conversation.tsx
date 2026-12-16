@@ -9,7 +9,7 @@ import { IconButton } from "@/components/ds/buttons";
 import { ChatChip } from "@/components/ds/chat-chip";
 import { ChatComposer } from "@/components/ds/chat-composer";
 import { ThinkingIndicator } from "@/components/ds/thinking-indicator";
-import { hasVisitorContent } from "@/lib/agent/visible-reply";
+import { hasVisitorContent, replyFallback } from "@/lib/agent/visible-reply";
 import { withAttachment, withCitation, type JdAttachment } from "@/lib/attachments";
 import { track } from "@/lib/track-client";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,14 @@ import { reactionIn } from "./tool-part";
 import { useFollowScroll } from "./use-follow-scroll";
 
 /** Shown only if the agent's own welcome fails, so the page is never empty. */
+function askBefore(messages: { role: string; parts: { type: string; text?: string }[] }[], index: number) {
+  for (let i = index - 1; i >= 0; i--) {
+    if (messages[i]?.role !== "user") continue;
+    return messages[i].parts.map((part) => (part.type === "text" ? (part.text ?? "") : "")).join("");
+  }
+  return "";
+}
+
 const FALLBACK_PROMPTS = [
   "What's your strongest project?",
   "Give me the quick version",
@@ -302,11 +310,13 @@ export function Conversation({
                     streaming={busy && i === visible.length - 1}
                     welcome={m.id === welcomeReplyId}
                     reaction={m.role === "user" && visible[i + 1]?.role === "assistant" ? reactionIn(visible[i + 1]) : null}
+                    photo={designer.photo}
+                    replyFallbackText={replyFallback(askBefore(visible, i))}
                   />
                 </LatestTurnProvider>
               ))}
               {thinking ? (
-                <AgentRow>
+                <AgentRow photo={designer.photo}>
                   <ThinkingIndicator stages={welcoming ? WELCOME_STAGES : STAGES} />
                 </AgentRow>
               ) : null}

@@ -42,8 +42,8 @@ What is public. "Not found" if it is not.
 ## Role
 Requirements copied in spirit from the posting, not padded.
 
-## Why our work matches
-Which case-study slugs in `content/projects/` fit, and why. If none fit, say so.
+## Portfolio assessment
+Read every case study in `content/projects/`, plus `content/about.md`. For each project, say strong, weak, or skip, against a specific ask from the posting. This assessment decides the plan. Do not start from four slots.
 
 ## Unconfirmed
 Anything you could not verify.
@@ -71,20 +71,37 @@ Validated by `researchInput` in `src/lib/research/package.ts`. Unknown keys are 
   "avoid": ["Do not claim a metric the portfolio does not state."],
   "tone": "Specific, first person, no hype.",
   "plan": [
-    { "id": "intro", "title": "Hello", "goal": "Who the designer is, in two sentences." },
-    { "id": "agent-work", "title": "Agent work", "goal": "The most relevant agent or AI case study, if they have one.", "projectSlugs": ["your-project-slug"] },
-    { "id": "proof", "title": "The work", "goal": "One or two other projects that match the posting.", "projectSlugs": ["another-slug"] },
-    { "id": "close", "title": "Close", "goal": "Invite them to write. Email is the ask." }
+    {
+      "id": "citations",
+      "title": "Citations they can check",
+      "goal": "One case study where the product shows its sources before anyone trusts the answer.",
+      "rationale": "The posting asks for verifiable output. This case study is the strongest match, so it is the first step. Say which ask and which slug.",
+      "projectSlugs": ["your-project-slug"]
+    },
+    {
+      "id": "note",
+      "title": "The role, then email",
+      "goal": "Address the posting in a sentence, then ask them to email. No scheduling link.",
+      "rationale": "The last step speaks to the role itself. Skip any case study that did not earn a step."
+    }
   ],
-  "agentInstructions": "First person. Lead with agent work when the role asks for it. Close with the designer's email. Do not offer Calendly. Do not make LinkedIn the ask."
+  "agentInstructions": "First person. Follow the plan rationales. Close with the designer's email. Do not offer Calendly. Do not make LinkedIn the ask."
 }
 ```
 
-The visitor sees one continuous chat and a "Personalized for you" plan. Do not describe an inbox, inbox cards, or separate conversations. `plan` is that guide: start with intro, then agent work, then other projects, then close.
+The visitor sees one continuous chat and a "Personalized for you" plan. Do not describe an inbox, inbox cards, or separate conversations.
 
-Limits that will fail the API if you ignore them: `plan` has 1 to 12 steps; `audience` has at most 30 findings; `emphasis` and `avoid` items are at most 300 characters.
+`plan` is required when this package is sent to the invite API. Write it from the portfolio assessment:
+
+1. Research the company and the role.
+2. Judge every case study against what the recruiter needs. Mark each one strong, weak, or skip.
+3. Chunk the conversation into steps that show the strongest evidence. The number of steps and their order come from that judgment, not from a template of four. One case study can be two steps when the posting has two different asks. Leave out a case study that does not earn a step.
+
+Each step needs `title`, `goal`, and `rationale`. The title is short and specific (what the visitor reads). The goal is one or two sentences they may see. The rationale is for the chat agent: why this step matters for this company and role. Do not use the titles "Agent work", "The work", "Projects", or "Close".
 
 `projectSlugs` must be real slugs from `content/projects/` frontmatter. Read those files before you name them.
+
+Limits that will fail the API if you ignore them: a research package with no `plan`, a step with no `rationale`, `plan` longer than 12 steps, `audience` over 30 findings, `emphasis` and `avoid` items over 300 characters.
 
 Show the person the markdown and the **Unconfirmed** list. Wait for a yes before `create-tailored-invite`.
 

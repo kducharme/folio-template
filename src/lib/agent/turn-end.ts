@@ -6,6 +6,60 @@ import { hasToolCall, type StreamTextTransform, type TextStreamPart, type ToolSe
  *  endAtQuestions drops anything the model adds once the chips are out,
  *  keeping only the step and finish events the receipt needs. */
 export const stopAtQuestions = hasToolCall("suggest_questions");
+
+/** suggest_questions stops the model, so a turn that opens with that tool
+ *  never gets a sentence. Hold tool events until text arrives. If the step
+ *  ends with only tools, write a short sentence in front of them. */
+export function ensureReplyText<TOOLS extends ToolSet>(fallback: string): StreamTextTransform<TOOLS> {
+  return () => {
+    let sawText = false;
+    let injected = false;
+    let held: TextStreamPart<TOOLS>[] = [];
+    const inject = (controller: TransformStreamDefaultController<TextStreamPart<TOOLS>>) => {
+      if (sawText || injected) return;
+      injected = true;
+      sawText = true;
+      controller.enqueue({ type: "text-start", id: "reply-fallback" });
+      controller.enqueue({ type: "text-delta", id: "reply-fallback", text: fallback });
+      controller.enqueue({ type: "text-end", id: "reply-fallback" });
+    };
+    const flush = (controller: TransformStreamDefaultController<TextStreamPart<TOOLS>>) => {
+      for (const part of held) controller.enqueue(part);
+      held = [];
+    };
+    return new TransformStream<TextStreamPart<TOOLS>, TextStreamPart<TOOLS>>({
+      transform(part, controller) {
+        if (part.type === "text-delta" && part.text.trim()) sawText = true;
+        if (part.type === "text-start" || part.type === "text-delta" || part.type === "text-end") {
+          controller.enqueue(part);
+          return;
+        }
+        if (part.type.startsWith("tool-")) {
+          if (sawText) controller.enqueue(part);
+          else held.push(part);
+          return;
+        }
+        if (part.type === "finish-step") {
+          if (!sawText && held.length) inject(controller);
+          flush(controller);
+          controller.enqueue(part);
+          return;
+        }
+        if (part.type === "finish") {
+          if (!sawText) inject(controller);
+          flush(controller);
+          controller.enqueue(part);
+          return;
+        }
+        controller.enqueue(part);
+      },
+      flush(controller) {
+        if (!sawText && held.length) inject(controller);
+        flush(controller);
+      },
+    });
+  };
+}
 /** Finishing an inbox item ends the turn too: the visitor moves on. */
 export const stopAtComplete = hasToolCall("complete_inbox_item");
 

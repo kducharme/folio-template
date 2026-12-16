@@ -12,7 +12,7 @@ For a real company and role, do **not** start here.
 
 That path attaches the research package, picks case studies, and returns a one-click link. The password is in the fragment and is shown once.
 
-Use this skill only when they want a link with no company research (a friend, a generic share).
+Use this skill only when they want a link with no company research (a friend, a generic share). Omit `research`. The visitor then gets a fallback plan whose titles name the case studies. Do not send a research package without a plan.
 
 ## Plain invite
 

@@ -8,7 +8,7 @@ import { getInvite, setInviteTeaser } from "@/lib/invites";
 import { regenerateLeadInbox } from "@/lib/lead-intake";
 import { authorize, invalid, json, readJson } from "@/lib/machine-api";
 import { plannedItems } from "@/lib/inbox";
-import { accept, researchInput } from "@/lib/research/package";
+import { accept, generatedPlanError, researchInput } from "@/lib/research/package";
 import { researchFor, setResearch } from "@/lib/research/store";
 
 /* An invite's research package. GET returns it (each finding with its id,
@@ -61,6 +61,10 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/agent/invi
   const parsed = body.safeParse(raw);
   if (!parsed.success) return invalid(parsed.error);
   const { mode, regenerateInbox } = parsed.data;
+  /* A replacement is the package the agent will follow, so it needs a plan.
+     A merge that sends a plan must include a rationale on every step. */
+  const planError = generatedPlanError(mode === "replace" || parsed.data.research.plan ? parsed.data.research : null);
+  if (planError) return json({ error: planError }, 422);
 
   const taken = accept(parsed.data.research, await researchFor(invite), mode, "assistant");
   if (!taken.ok) {
