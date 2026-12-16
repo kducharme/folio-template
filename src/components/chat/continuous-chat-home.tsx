@@ -41,7 +41,7 @@ export function ContinuousChatHome({ initialPlan }: { initialPlan: PlanProgress 
         <Conversation
           key="continuous"
           header={
-            <header className="flex h-12 shrink-0 items-center gap-2 border-b px-6">
+            <header className="hidden h-11 shrink-0 items-center gap-2 border-b px-4 md:flex md:h-12 md:px-6">
               <h1 className="body-sm-semibold min-w-0 flex-1 truncate">{chatWithAgentLabel(designer)}</h1>
               <button
                 type="button"

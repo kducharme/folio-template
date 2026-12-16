@@ -44,7 +44,7 @@ function Section({ title, action, children }: { title: string; action?: React.Re
         <h2 className="kit-h2">{title}</h2>
         {action}
       </div>
-      <div className="bg-card overflow-x-auto rounded-md border p-4">{children}</div>
+      <div className="bg-card min-w-0 overflow-x-auto rounded-md border p-4">{children}</div>
     </section>
   );
 }
@@ -131,8 +131,8 @@ export default async function AdminPage() {
   const cacheShare = Number(week?.input) ? Math.round((100 * Number(week.cached)) / Number(week.input)) : 0;
 
   return (
-    <main className="min-h-dvh">
-      <div className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-12">
+    <main className="min-h-dvh min-w-0">
+      <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-12 px-4 py-8 md:px-6 md:py-12">
         <header className="flex flex-col gap-2">
           <TextLink href="/" className="kit-small flex w-fit items-center gap-1.5">
             <ArrowLeft className="size-3.5" aria-hidden /> Back to the portfolio

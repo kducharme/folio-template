@@ -126,7 +126,7 @@ Default local sign-in: visitor `portfolio`, admin `admin` (when env passwords un
 1. Create a **new** Vercel project for this owner — **never** repoint or overwrite another person’s production portfolio.
 2. Connect [https://github.com/kducharme/folio-template](https://github.com/kducharme/folio-template) (`main`), or the owner's fork of that repo.
 3. Add the **Neon** integration (sets `DATABASE_URL`).
-4. Set production env vars from the table above (`SESSION_SECRET`, hashed passwords, `ANTHROPIC_API_KEY`, `SITE_URL`, `CRON_SECRET`, `REPORT_API_TOKEN` as needed).
+4. Set production env vars from the table above (`SESSION_SECRET`, hashed passwords, `SITE_URL`, `CRON_SECRET`, `REPORT_API_TOKEN` as needed). Chat on Vercel uses AI Gateway with no API key. Set `ANTHROPIC_API_KEY` only when the owner wants that paid upgrade.
 5. Deploy; build runs `scripts/migrate.mts` then `next build`.
 6. Verify: `/login`, a test `/i/<slug>` invite, chat, and `/admin`.
 
@@ -142,7 +142,7 @@ Use skill **deploy-vercel** for step-by-step agent behavior.
 - **Media paths:** Case study images belong in `content/media/`, referenced in frontmatter `visuals`, not in `public/`.
 - **Machine API:** Requires `REPORT_API_TOKEN`; no CORS — intended for server-side assistants only. Unset means 401.
 - **Fail closed:** `portfolio` / `admin` and the dev session-signing key apply only when `NODE_ENV=development`. Production with `SESSION_SECRET`, `CRON_SECRET`, or `REPORT_API_TOKEN` unset denies those doors.
-- **OPEN_DEMO:** Off unless set. It does not grant admin, other invites, or the machine API. It does let strangers chat and spend `ANTHROPIC_API_KEY` up to `CHAT_LIMIT_*` (see README Security). Tell the owner to set a provider spending cap.
+- **OPEN_DEMO:** Off unless set. It does not grant admin, other invites, or the machine API. It does let strangers chat and spend the chat provider (AI Gateway credit, or a key if one is set) up to `CHAT_LIMIT_*` (see README Security). Tell the owner to set a provider spending cap.
 - **Webhooks:** `ACCESS_REQUEST_WEBHOOK_URL` must be public https. The app will not call private or metadata hosts.
 - **Preview vs production DB:** Migrations skipped on preview when not isolated — do not assume preview has its own schema until `PREVIEW_DATABASE_ISOLATED=true`.
 
@@ -155,7 +155,7 @@ Procedures live in mirrored skills:
 - `.cursor/skills/<name>/SKILL.md`
 - `.claude/skills/<name>/SKILL.md`
 
-Names: `setup-local`, `personalize`, `update-experience`, `add-case-study`, `deploy-vercel`, `create-invite`, `create-tailored-invite`, `research-company`, `troubleshoot`.
+Names: `folio-setup`, `personalize`, `update-experience`, `add-case-study`, `deploy-vercel`, `research-company`, `create-tailored-invite`, `create-invite`, `track-applications`, `setup-local`, `troubleshoot`.
 
 ---
 

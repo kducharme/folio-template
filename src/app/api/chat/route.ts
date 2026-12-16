@@ -24,6 +24,7 @@ import { buildTools } from "@/lib/agent/tools";
 import type { Teaser } from "@/lib/agent/invite-teaser";
 import { describeShown, shownIn } from "@/lib/agent/shown";
 import { dropTrailingPointer, endAtQuestions, stopAtComplete, stopAtQuestions } from "@/lib/agent/turn-end";
+import { sanitizeAssistantMessage } from "@/lib/agent/visible-reply";
 import { visitorMemory } from "@/lib/agent/visitor-context";
 import { loadMessages, loadVisitorMessages, plainText, saveMessages } from "@/lib/chat-store";
 import { ensureInbox, getItem, INTRO, openItem, threadForItem } from "@/lib/inbox";
@@ -200,6 +201,8 @@ export async function POST(request: Request) {
     /* Nothing after the closing chips, then even pacing: words arrive
        steadily instead of in bursts. */
     experimental_transform: [endAtQuestions(), dropTrailingPointer(), smoothStream({ delayInMs: 12, chunking: "word" })],
+    /* Don't spend the turn in a reasoning channel. Visitors only see text. */
+    reasoning: "none",
   });
 
   /* Categorize the question once the answer is complete, after the response
@@ -223,6 +226,7 @@ export async function POST(request: Request) {
       stream: result.stream,
       tools,
       originalMessages: messages,
+      sendReasoning: false,
       generateMessageId: createIdGenerator({ prefix: "msg", size: 16 }),
       /* The receipt: who answered and what it cost, attached to the message
          so "How I answered" can show it (components/chat/receipt). */
@@ -245,7 +249,8 @@ export async function POST(request: Request) {
         return undefined;
       },
       onEnd: async ({ responseMessage }) => {
-        await saveMessages(thread.id, [responseMessage]);
+        const saved = sanitizeAssistantMessage(responseMessage);
+        await saveMessages(thread.id, [saved]);
         const meta = (responseMessage.metadata ?? {}) as Record<string, number | string | null>;
         const db = await getDb();
         await db.insert(schema.agentRuns).values({
@@ -257,13 +262,13 @@ export async function POST(request: Request) {
           outputTokens: typeof meta.outputTokens === "number" ? meta.outputTokens : null,
           cacheReadTokens: typeof meta.cacheReadTokens === "number" ? meta.cacheReadTokens : null,
           latencyMs: typeof meta.latencyMs === "number" ? meta.latencyMs : Date.now() - startedAt,
-          tools: responseMessage.parts.flatMap((p) =>
+          tools: saved.parts.flatMap((p) =>
             p.type.startsWith("tool-") || p.type === "dynamic-tool"
               ? [("toolName" in p ? (p.toolName as string) : p.type.slice(5)).replace(/^mcp__[^_]+__/, "")]
               : [],
           ),
         });
-        answered(plainText(responseMessage));
+        answered(plainText(saved));
       },
       onError: (error) => {
         console.error("[chat]", error);

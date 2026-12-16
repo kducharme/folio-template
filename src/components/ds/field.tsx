@@ -4,7 +4,7 @@ import { WarningCircle } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
 export const FIELD_INPUT =
-  "border-input bg-background text-foreground placeholder:text-placeholder-foreground focus-visible:border-ring focus-visible:ring-ring/25 aria-invalid:border-danger-foreground/60 aria-invalid:focus-visible:ring-danger-foreground/20 h-9 w-full min-w-0 rounded-md border px-3 text-sm transition-colors outline-none focus-visible:ring-3";
+  "border-input bg-background text-foreground placeholder:text-placeholder-foreground focus-visible:border-ring focus-visible:ring-ring/25 aria-invalid:border-danger-foreground/60 aria-invalid:focus-visible:ring-danger-foreground/20 h-11 w-full min-w-0 rounded-md border px-3 text-base transition-colors outline-none focus-visible:ring-3 md:h-9 md:text-sm";
 
 /** The label above a field, with its optional mark. */
 function FieldLabel({ htmlFor, label, optional }: { htmlFor: string; label: ReactNode; optional?: boolean }) {

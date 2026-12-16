@@ -187,6 +187,7 @@ export async function runEvalCase(c: EvalCase, opts: { judge?: boolean; backend?
     tools: agent.tools,
     stopWhen: [isStepCount(5), stopAtQuestions, stopAtComplete],
     experimental_transform: [endAtQuestions(), dropTrailingPointer()],
+    reasoning: "none",
   });
   let text = "";
   const called: string[] = [];

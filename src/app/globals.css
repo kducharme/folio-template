@@ -711,6 +711,14 @@ html {
   scrollbar-color: var(--primitive-gray-500) transparent;
 }
 
+/* The floating "Ask me" button sits over the page on a phone. Extra room at
+   the end of the scroll so the last lines stay above it. */
+@media (max-width: 767px) {
+  main.quiet-scroll {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Rich tooltips: 12px in on every side, 13px throughout. */
 [data-tooltip="rich"] {
   padding: 12px;

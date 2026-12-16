@@ -15,7 +15,7 @@ const TAB =
 const TAB_ACTIVE = "bg-muted text-foreground font-semibold";
 const TAB_IDLE = "text-muted-foreground hover:bg-muted/50 hover:text-foreground font-medium";
 
-/* The content's top bar, 48px, on every page: the rail toggle, what you're
+/* The content's top bar, 44px on a phone and 48px from `md`: the rail toggle, what you're
    viewing, that page's tabs (a company's projects, About's pages), and off
    Home the side chat's toggle on the right. Below `md` the rail toggle is the
    menu button that opens the nav, and the chat has its own floating button. */
@@ -39,12 +39,12 @@ export function PageBar({
   const here = locate(pathname, companies);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b px-4 md:px-6">
+    <header className="flex h-11 shrink-0 items-center gap-2 border-b px-2 md:h-12 md:gap-3 md:px-6">
       <button
         type="button"
         aria-label="Open navigation"
         onClick={onMenu}
-        className="text-muted-foreground hover:bg-muted -ml-1 flex size-8 shrink-0 items-center justify-center rounded-md md:hidden"
+        className="text-muted-foreground hover:bg-muted flex size-11 shrink-0 items-center justify-center rounded-md md:hidden"
       >
         <List className="size-4" />
       </button>
@@ -70,7 +70,7 @@ export function PageBar({
         </button>
       </Tooltip>
 
-      <h1 className="body-sm-semibold text-foreground shrink-0">{here.title}</h1>
+      <h1 className="body-sm-semibold text-foreground min-w-0 truncate">{here.title}</h1>
 
       {here.tabs.length > 0 ? (
         <nav aria-label={`${here.title} pages`} className="quiet-scroll -my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2">

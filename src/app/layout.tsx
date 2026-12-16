@@ -1,9 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 
 import { getVisitor } from "@/lib/auth/session";
 import { getAbout } from "@/lib/content";
-import { designerBranding } from "@/lib/designer";
 import { parseTheme, themeAttributes } from "@/lib/theme";
 
 import "./globals.css";
@@ -19,6 +18,12 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export function generateMetadata(): Metadata {
   const about = getAbout();

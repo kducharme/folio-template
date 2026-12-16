@@ -14,7 +14,12 @@
  *  setting when MODEL is empty. A value with a slash (provider/model) is a
  *  gateway id. Direct providers ignore it and use their own default. */
 
-export const DEFAULT_GATEWAY_MODEL = "nvidia/nemotron-3.5-lightning-free";
+/** Cheapest Gateway model that returned a plain answer with tool use on the
+ *  live catalog (16 Dec 2026). `nvidia/nemotron-3.5-lightning-free` is $0, but
+ *  it spends the turn on reasoning and that reasoning was shown to visitors.
+ *  This model is $0.10 / $0.40 per million tokens, inside the $5 monthly
+ *  Gateway credit. `gemini-3.5-flash-lite` is not on that free credit. */
+export const DEFAULT_GATEWAY_MODEL = "google/gemini-2.5-flash-lite";
 export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_OPENAI_MODEL = "gpt-5.6-terra";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";

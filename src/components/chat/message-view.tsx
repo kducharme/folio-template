@@ -5,6 +5,7 @@ import { isToolUIPart, type UIMessage } from "ai";
 
 import { QuietSources } from "@/components/blocks/sources";
 import { Markdown } from "@/components/ds/markdown";
+import { forVisitor, LEAKED_REPLY_FALLBACK, replyWasOnlyLeak } from "@/lib/agent/visible-reply";
 import { splitAttachment, splitCitation } from "@/lib/attachments";
 
 import { AgentRow } from "./agent-row";
@@ -65,18 +66,28 @@ export function MessageView({
     );
   }
 
-  /* Nothing to show yet (the reply has started but no words or blocks have
-     arrived): render nothing, so the thinking indicator is the only avatar. */
+  /* Reasoning parts and narrated instructions are never shown. Nothing to
+     show yet: render nothing, so the thinking indicator is the only avatar. */
+  const parts = forVisitor(message.parts);
   const toolName = (p: { type: string; toolName?: string }) =>
     (p.type === "dynamic-tool" ? (p.toolName ?? "") : p.type.replace(/^tool-/, "")).replace(/^mcp__[^_]+__/, "");
-  const visible = message.parts.some(
+  const visible = parts.some(
     (p) => (p.type === "text" && p.text.trim()) || (isToolUIPart(p) && toolName(p) !== "react"),
   );
-  if (!visible) return null;
+  if (!visible) {
+    if (!streaming && replyWasOnlyLeak(message.parts)) {
+      return (
+        <AgentRow>
+          <Markdown>{LEAKED_REPLY_FALLBACK}</Markdown>
+        </AgentRow>
+      );
+    }
+    return null;
+  }
 
   const body = (
     <div className="flex min-w-0 flex-col gap-3">
-      {message.parts.map((part, i) => {
+      {parts.map((part, i) => {
         if (part.type === "text") {
           if (!part.text.trim()) return null;
           return (
@@ -86,7 +97,7 @@ export function MessageView({
           );
         }
         if (isToolUIPart(part)) {
-          const followed = message.parts.slice(i + 1).some((p) => p.type === "text" || isToolUIPart(p));
+          const followed = parts.slice(i + 1).some((p) => p.type === "text" || isToolUIPart(p));
           return <ToolPart key={part.toolCallId} part={part} followed={followed} live={streaming} />;
         }
         return null;

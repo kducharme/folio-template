@@ -79,6 +79,28 @@ export function AppShell({
     }
   }, [showSide, canvasOpen, collapsed]);
 
+  /* Keep the shell inside the visible viewport so the composer stays above
+     the keyboard, and clear of the home-indicator inset. */
+  useEffect(() => {
+    const root = document.documentElement;
+    const apply = () => {
+      const vv = window.visualViewport;
+      const height = vv?.height ?? window.innerHeight;
+      const offset = vv?.offsetTop ?? 0;
+      root.style.setProperty("--vv-height", `${height}px`);
+      root.style.setProperty("--vv-offset-top", `${offset}px`);
+    };
+    apply();
+    window.visualViewport?.addEventListener("resize", apply);
+    window.visualViewport?.addEventListener("scroll", apply);
+    window.addEventListener("resize", apply);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", apply);
+      window.visualViewport?.removeEventListener("scroll", apply);
+      window.removeEventListener("resize", apply);
+    };
+  }, []);
+
   /* ⌘B toggles the rail; ⌘K opens "Find or ask anything". */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -97,7 +119,10 @@ export function AppShell({
   }, [toggleRail]);
 
   return (
-    <div className="bg-sidebar text-foreground flex h-dvh w-full overflow-hidden">
+    <div
+      className="bg-sidebar text-foreground flex h-[var(--vv-height,100dvh)] w-full overflow-hidden"
+      style={{ marginTop: "var(--vv-offset-top, 0px)" }}
+    >
       <PageTracker />
       <CommandPalette open={finding} onOpenChange={setFinding} companies={companies} onToggleRail={toggleRail} />
       <MemoryIntro />
@@ -201,7 +226,7 @@ export function AppShell({
           <button
             type="button"
             onClick={() => setSideOpen(true)}
-            className="bg-primary text-primary-foreground fixed bottom-4 left-4 z-30 flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold shadow-(--panel-shadow) md:hidden"
+            className="bg-primary text-primary-foreground fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold shadow-(--panel-shadow) md:hidden"
           >
             <ChatCircle className="size-4" aria-hidden />
             Ask me

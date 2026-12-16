@@ -9,6 +9,7 @@ import { IconButton } from "@/components/ds/buttons";
 import { ChatChip } from "@/components/ds/chat-chip";
 import { ChatComposer } from "@/components/ds/chat-composer";
 import { ThinkingIndicator } from "@/components/ds/thinking-indicator";
+import { hasVisitorContent } from "@/lib/agent/visible-reply";
 import { withAttachment, withCitation, type JdAttachment } from "@/lib/attachments";
 import { track } from "@/lib/track-client";
 import { cn } from "@/lib/utils";
@@ -240,12 +241,11 @@ export function Conversation({
   const last = messages.at(-1);
   /* Thinking until there's something to see: the stream opens a beat
      before its first words or blocks, and that beat shouldn't look empty. */
-  const shows = (m: typeof last) =>
-    !!m?.parts.some(
-      (p) =>
-        (p.type === "text" && p.text.trim()) ||
-        ((p.type.startsWith("tool-") || p.type === "dynamic-tool") && !/(^tool-|__)react$/.test(p.type === "dynamic-tool" ? `__${(p as { toolName: string }).toolName}` : p.type)),
-    );
+  const shows = (m: typeof last) => {
+    if (!m) return false;
+    if (m.role === "assistant") return hasVisitorContent(m.parts);
+    return m.parts.some((p) => p.type === "text" && p.text.trim());
+  };
   const thinking = status === "submitted" || (busy && (last?.role === "user" || !shows(last)));
   const visible = messages.filter((m) => !(m.role === "user" && m.parts.some((p) => p.type === "text" && p.text === "[[welcome]]")));
   /* The agent's reply to the hidden opening turn. */
@@ -267,7 +267,7 @@ export function Conversation({
           )}
         >
           {side ? (
-            <header className="flex h-12 shrink-0 items-center gap-2 border-b pr-4 pl-6">
+            <header className="flex h-11 shrink-0 items-center gap-2 border-b px-3 md:h-12 md:px-0 md:pr-4 md:pl-6">
               <span className="body-sm-semibold min-w-0 flex-1 truncate">{agentLabel}</span>
               <button
                 type="button"
@@ -281,7 +281,7 @@ export function Conversation({
                 type="button"
                 aria-label="Close chat"
                 onClick={onClose}
-                className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-md"
+                className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-11 shrink-0 items-center justify-center rounded-md md:size-8"
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -294,7 +294,7 @@ export function Conversation({
             onClickCapture={onThreadClick}
             className="quiet-scroll min-h-0 flex-1 overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent_0,black_24px,black_calc(100%-24px),transparent_100%)]"
           >
-            <div ref={contentRef} className={cn("relative mx-auto flex w-full flex-col gap-d-5 pt-8 pb-12", "px-6", measure)}>
+            <div ref={contentRef} className={cn("relative mx-auto flex w-full flex-col gap-d-5 pt-3 pb-8 md:pt-8 md:pb-12", "px-4 md:px-6", measure)}>
               {visible.map((m, i) => (
                 <LatestTurnProvider key={m.id} latest={i === visible.length - 1}>
                   <MessageView
@@ -337,7 +337,7 @@ export function Conversation({
               ) : null}
             </div>
           </div>
-          <div ref={composerRef} className={cn("relative mx-auto w-full shrink-0 pb-d-5", "px-6", measure)}>
+          <div ref={composerRef} className={cn("relative mx-auto w-full shrink-0 pb-d-5", "px-4 md:px-6", measure)}>
             <IconButton
               tone="floating"
               aria-label="Scroll to latest"

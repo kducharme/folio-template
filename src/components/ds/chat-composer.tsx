@@ -136,7 +136,7 @@ export function ChatComposer({
           rows={2}
           autoFocus={autoFocus}
           aria-label={messageAgentLabel(designer)}
-          className="text-foreground placeholder:text-placeholder-foreground w-full flex-1 resize-none bg-transparent px-4 pt-4 text-sm leading-5 focus-visible:outline-none"
+          className="text-foreground placeholder:text-placeholder-foreground w-full flex-1 resize-none bg-transparent px-4 pt-4 text-base leading-6 focus-visible:outline-none md:text-sm md:leading-5"
         />
         <div className="flex items-center justify-between gap-3 px-3 pb-3">
           <div className="flex min-w-0 items-center gap-2">

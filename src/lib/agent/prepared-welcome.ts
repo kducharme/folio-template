@@ -23,6 +23,7 @@ import { researchFor } from "@/lib/research/store";
 import type { Teaser } from "./invite-teaser";
 import { activeLearnings } from "./learnings";
 import { modelIdFor } from "./chat-backend";
+import { replyWasOnlyLeak, sanitizeAssistantMessage } from "./visible-reply";
 import { agentModel } from "./model";
 import { staticInstructions, visitorInstructions } from "./system-prompt";
 import { buildTools } from "./tools";
@@ -96,19 +97,23 @@ export async function prepareWelcome(inviteId: string): Promise<PreparedWelcome 
     tools: agent.tools,
     stopWhen: [isStepCount(5), stopAtQuestions, stopAtComplete],
     experimental_transform: [endAtQuestions(), dropTrailingPointer()],
+    reasoning: "none",
   });
 
   let reply: UIMessage | undefined;
   const stream = toUIMessageStream({
     stream: result.stream,
     tools,
+    sendReasoning: false,
     generateMessageId: createIdGenerator({ prefix: "msg", size: 16 }),
     messageMetadata: ({ part }) =>
       part.type === "finish" ? { backend: agent.backend, model: modelIdFor(agent.backend), prepared: true } : undefined,
   });
   for await (const message of readUIMessageStream({ stream })) reply = message;
-  const said = reply?.parts.some((p) => p.type === "text" && p.text.trim());
-  if (!reply || !said) return null;
+  if (!reply || replyWasOnlyLeak(reply.parts)) return null;
+  reply = sanitizeAssistantMessage(reply);
+  const said = reply.parts.some((p) => p.type === "text" && p.text.trim());
+  if (!said) return null;
   /* It's read before anyone sees it, so a sentence that points at the
      screen ("the map below shows…") is taken out rather than kept. */
   reply = {
