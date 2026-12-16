@@ -60,6 +60,19 @@ describe("offerStep", () => {
     assert.equal(offerStep(steps, 0, "OnBoard's AI Assist answers from board books.")?.title, "Citations in AI Assist");
   });
 
+  it("does not treat the job title in the welcome as the last step", () => {
+    const plan = [...steps, { title: "This principal role", goal: "Close on the posting and the email." }];
+    const steered = steerMessage(
+      message("The Principal Product Designer role at OnBoard sounds interesting. What would you like to dive into first?"),
+      plan,
+      0,
+    );
+    const text = steered.parts.find((part) => part.type === "text");
+    const written = text?.type === "text" ? text.text : "";
+    assert.match(written, /Citations in AI Assist/);
+    assert.doesNotMatch(written, /This principal role/);
+  });
+
   it("offers the following step when they just asked about this one", () => {
     assert.equal(
       offerStep(steps, 0, "How does Citations in AI Assist work?")?.title,

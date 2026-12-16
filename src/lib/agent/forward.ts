@@ -164,14 +164,21 @@ export function steerMessage<T extends { role: string; parts: UIMessage["parts"]
   visitorText = "",
 ): T {
   if (message.role !== "assistant" || steps.length === 0) return message;
-  const assistant = message.parts
-    .filter((part): part is { type: "text"; text: string } => part.type === "text")
-    .map((part) => part.text)
-    .join("\n");
-  const joined = bodyForOffer(`${visitorText}\n${assistant}`.trim());
-  const step = offerStep(steps, index, joined);
+  const assistant = bodyForOffer(
+    message.parts
+      .filter((part): part is { type: "text"; text: string } => part.type === "text")
+      .map((part) => part.text)
+      .join("\n"),
+  );
+  /* The welcome mentions the job title ("Principal Product Designer"), which
+     is also a later step's name. Score a real question against the whole plan.
+     With no question, stay on the current step unless this reply covered it. */
+  const asked = visitorText.trim();
+  const at = Math.min(Math.max(index, 0), steps.length - 1);
+  const openingCovered = signalWords(steps[at]?.title ?? "").some((word) => assistant.toLowerCase().includes(word));
+  const step = offerStep(steps, index, asked || (openingCovered ? (steps[at]?.title ?? "") : ""));
   if (!step) return message;
-  const discussed = steps[discussedIndex(steps, index, joined)] ?? step;
+  const discussed = steps[asked ? discussedIndex(steps, index, asked) : at] ?? step;
 
   const parts = message.parts.slice();
   let lastText = -1;
