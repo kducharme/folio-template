@@ -27,22 +27,36 @@ function titleWords(title: string, min: number) {
     .filter((word) => word.length >= min);
 }
 
+/** Words that mean this step, not the product name sitting inside a title
+ *  ("assist" in "AI Assist"). */
+function signalWords(title: string) {
+  return titleWords(title, 5).filter((word) => word !== "assist");
+}
+
 function clip(text: string) {
   const trimmed = text.replace(/\s+/g, " ").trim();
   return trimmed.length <= 60 ? trimmed : `${trimmed.slice(0, 59).trimEnd()}…`;
 }
 
-/** The step this reply should offer: the current one, or the next when the
- *  reply already talked about the current step. */
+/** How far the visitor and this reply have already gone. The plan index is
+ *  the floor; a later step they named counts too. */
+function discussedIndex<T extends Step>(steps: T[], index: number, text: string) {
+  const blob = text.toLowerCase();
+  let furthest = Math.min(Math.max(index, 0), steps.length - 1);
+  for (let j = 0; j < steps.length; j++) {
+    if (signalWords(steps[j]!.title).some((word) => blob.includes(word))) furthest = Math.max(furthest, j);
+  }
+  return furthest;
+}
+
+/** The step this reply should offer: the next one after whatever they just
+ *  covered, or the current one when nothing in the plan has come up yet. */
 export function offerStep<T extends Step>(steps: T[], index: number, text: string): T | null {
   if (!steps.length) return null;
-  const i = Math.min(Math.max(index, 0), steps.length - 1);
-  const current = steps[i]!;
-  /* A long word from the title ("citations"), not a short one the product
-     name also uses ("assist"), so mentioning AI Assist does not skip the step. */
-  const covered = titleWords(current.title, 7).some((word) => text.toLowerCase().includes(word));
-  if (covered && i + 1 < steps.length) return steps[i + 1]!;
-  return current;
+  const furthest = discussedIndex(steps, index, text);
+  const discussed = signalWords(steps[furthest]!.title).some((word) => text.toLowerCase().includes(word));
+  if (discussed && furthest + 1 < steps.length) return steps[furthest + 1]!;
+  return steps[furthest]!;
 }
 
 /** A specific next move. Names the step and uses its goal as the hook. */
@@ -147,14 +161,17 @@ export function steerMessage<T extends { role: string; parts: UIMessage["parts"]
   message: T,
   steps: Step[],
   index: number,
+  visitorText = "",
 ): T {
   if (message.role !== "assistant" || steps.length === 0) return message;
-  const joined = message.parts
+  const assistant = message.parts
     .filter((part): part is { type: "text"; text: string } => part.type === "text")
     .map((part) => part.text)
     .join("\n");
-  const step = offerStep(steps, index, bodyForOffer(joined));
+  const joined = bodyForOffer(`${visitorText}\n${assistant}`.trim());
+  const step = offerStep(steps, index, joined);
   if (!step) return message;
+  const discussed = steps[discussedIndex(steps, index, joined)] ?? step;
 
   const parts = message.parts.slice();
   let lastText = -1;
@@ -176,7 +193,8 @@ export function steerMessage<T extends { role: string; parts: UIMessage["parts"]
   const wanted = chipsFor(step);
   const existing = promptChipLabels(parts);
   const keep =
-    sameChips(existing, wanted) || (existing.length >= 2 && steps.some((candidate) => chipsMatchStep(existing, candidate)));
+    sameChips(existing, wanted) ||
+    (existing.length >= 2 && (chipsMatchStep(existing, step) || chipsMatchStep(existing, discussed)));
   if (keep && !textChanged) return message;
   if (!keep) {
     const without = parts.filter((part) => toolNameOf(part) !== "suggest_questions");

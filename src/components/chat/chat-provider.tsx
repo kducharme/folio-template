@@ -242,8 +242,19 @@ export function ChatProvider({
     if (busy || plan.steps.length === 0) return;
     const last = messages.at(-1);
     if (!last || last.role !== "assistant") return;
+    let visitorText = "";
+    for (let i = messages.length - 2; i >= 0; i--) {
+      const earlier = messages[i];
+      if (earlier?.role !== "user") continue;
+      visitorText = earlier.parts
+        .filter((part): part is { type: "text"; text: string } => part.type === "text")
+        .map((part) => part.text)
+        .join(" ");
+      break;
+    }
+    if (visitorText === "[[welcome]]") visitorText = "";
     const found = plan.steps.findIndex((step) => step.id === plan.currentStep?.id);
-    const steered = steerMessage(last, plan.steps, found < 0 ? 0 : found);
+    const steered = steerMessage(last, plan.steps, found < 0 ? 0 : found, visitorText);
     if (steered === last) return;
     setMessages((current) => current.map((m) => (m.id === last.id ? steered : m)));
   }, [busy, messages, plan, setMessages]);

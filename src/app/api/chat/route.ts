@@ -252,7 +252,12 @@ export async function POST(request: Request) {
           0,
           planProgress.steps.findIndex((step) => step.id === planProgress.currentStep?.id),
         );
-        const saved = steerMessage(sanitizeAssistantMessage(responseMessage, fallback), planProgress.steps, stepAt);
+        const saved = steerMessage(
+          sanitizeAssistantMessage(responseMessage, fallback),
+          planProgress.steps,
+          stepAt,
+          welcome ? "" : text,
+        );
         await saveMessages(thread.id, [saved]);
         const meta = (responseMessage.metadata ?? {}) as Record<string, number | string | null>;
         const db = await getDb();

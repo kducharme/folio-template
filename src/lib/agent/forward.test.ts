@@ -53,6 +53,13 @@ describe("offerStep", () => {
   it("does not skip a step just because the product name came up", () => {
     assert.equal(offerStep(steps, 0, "OnBoard's AI Assist answers from board books.")?.title, "Citations in AI Assist");
   });
+
+  it("offers the following step when they just asked about this one", () => {
+    assert.equal(
+      offerStep(steps, 0, "How does Citations in AI Assist work?")?.title,
+      "Tasks with human review",
+    );
+  });
 });
 
 describe("chipsFor", () => {
@@ -75,6 +82,24 @@ describe("steerMessage", () => {
     assert.equal(labels.length, 1);
     assert.match(hookFor(steps[0]!), /Want to see how Citations in AI Assist works\?/);
     assert.equal(steerMessage(steered, steps, 0), steered);
+  });
+
+  it("moves the closer and the chips on after they ask about the current step", () => {
+    const steered = steerMessage(
+      message("I can walk you through the work. Where should we start?"),
+      steps,
+      0,
+      "How does Citations in AI Assist work?",
+    );
+    const text = steered.parts.find((part) => part.type === "text");
+    const written = text?.type === "text" ? text.text : "";
+    assert.match(written, /Tasks with human review/);
+    assert.doesNotMatch(written, /what would you like|where should we start/i);
+    const chip = steered.parts.find((part) => part.type === "tool-suggest_questions");
+    const questions = chip && "input" in chip ? (chip.input as { questions: string[] }).questions : [];
+    assert.match(questions.join(" "), /Tasks with human review/);
+    assert.doesNotMatch(questions.join(" "), /Citations in AI Assist/);
+    assert.equal(steerMessage(steered, steps, 0, "How does Citations in AI Assist work?"), steered);
   });
 
   it("does not add a second chip set when the turn already chips a plan step", () => {
