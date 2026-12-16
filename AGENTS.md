@@ -55,7 +55,7 @@ Full list and comments: **`.env.example`**. Critical variables:
 | `ADMIN_PASSWORD` | Production | `/admin` password (same hashing); local default `admin` if unset in dev |
 | `ANTHROPIC_API_KEY` | Production agent | Claude via AI SDK |
 | `SITE_URL` | Production + invite links | Absolute origin for `/i/<slug>` links (e.g. `https://you.vercel.app`) |
-| `OPEN_DEMO` | Optional | `true` → passwordless demo via `/demo` when route is enabled |
+| `OPEN_DEMO` | Optional, off by default | `true` → passwordless `/demo`. Each visit is its own visitor. Set an Anthropic spending cap first. |
 | `DEMO_INVITE_PASSWORD` | Optional | Password for the persistent demo invite; synced on use |
 | `REPORT_API_TOKEN` | Machine API | Bearer token for `/api/agent/*`; unset → 401 |
 | `CRON_SECRET` | Production cron | Bearer for `/api/cron/learnings` (see `vercel.json`) |
@@ -113,7 +113,10 @@ Use skill **deploy-vercel** for step-by-step agent behavior.
 - **Invite URLs:** Set `SITE_URL` before sharing links; otherwise links fall back to `http://localhost:3000`.
 - **Hashed passwords:** Production must use `scrypt:` hashes from `npm run hash-password`, not plain text in Vercel env.
 - **Media paths:** Case study images belong in `content/media/`, referenced in frontmatter `visuals`, not in `public/`.
-- **Machine API:** Requires `REPORT_API_TOKEN`; no CORS — intended for server-side assistants only.
+- **Machine API:** Requires `REPORT_API_TOKEN`; no CORS — intended for server-side assistants only. Unset means 401.
+- **Fail closed:** `portfolio` / `admin` and the dev session-signing key apply only when `NODE_ENV=development`. Production with `SESSION_SECRET`, `CRON_SECRET`, or `REPORT_API_TOKEN` unset denies those doors.
+- **OPEN_DEMO:** Off unless set. It does not grant admin, other invites, or the machine API. It does let strangers chat and spend `ANTHROPIC_API_KEY` up to `CHAT_LIMIT_*` (see README Security). Tell the owner to set a provider spending cap.
+- **Webhooks:** `ACCESS_REQUEST_WEBHOOK_URL` must be public https. The app will not call private or metadata hosts.
 - **Preview vs production DB:** Migrations skipped on preview when not isolated — do not assume preview has its own schema until `PREVIEW_DATABASE_ISOLATED=true`.
 
 ---
@@ -139,7 +142,7 @@ Follow in order. **Ask the human only** for secrets you cannot invent (API keys,
 4. **Ask the human** for `ANTHROPIC_API_KEY` when they want API-backed chat (required for production-like agent behavior).
 5. **Ask the human** for desired `ADMIN_PASSWORD` and `PORTFOLIO_PASSWORD`; run `npm run hash-password` and write hashes into `.env.local` (or use dev defaults locally only).
 6. **Set** `SITE_URL` to `http://localhost:3100` (or their chosen port) for local invite testing.
-7. **Optional:** `DEMO_INVITE_PASSWORD` + `npm run seed:demo`, or keep `OPEN_DEMO=true` (default in `.env.example`) for passwordless `/demo`.
+7. **Optional:** `DEMO_INVITE_PASSWORD` + `npm run seed:demo` for the admin demo account. Leave `OPEN_DEMO` unset unless the owner wants a public passwordless `/demo` and has set an Anthropic spending cap.
 8. **Run** `npm run build` once (or `npm run dev`) so Next generates route types, then `npm run dev -- -p 3100` and `npm run verify`.
 9. **Personalize** with skill `personalize` — rewrite `content/about.md`, companies, projects, knowledge for the owner (starter: Alex Rivera → real name).
 10. **Before deploy:** `npm run verify -- --production`, confirm Vercel project name env vars, run skill `deploy-vercel`.

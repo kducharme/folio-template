@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getVisitor } from "@/lib/auth/session";
 import { createView, deleteView } from "@/lib/case-views";
 import { getProject } from "@/lib/content";
+import { requestIpHash } from "@/lib/request-ip";
 
 export const maxDuration = 90;
 
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success || !getProject(parsed.data.project)) return new NextResponse("Bad request", { status: 400 });
   try {
-    const result = await createView(visitor.id, parsed.data.project, parsed.data.prompt);
+    const result = await createView(visitor.id, parsed.data.project, parsed.data.prompt, await requestIpHash());
     if ("error" in result) return NextResponse.json(result, { status: 429 });
     return NextResponse.json(result);
   } catch (err) {

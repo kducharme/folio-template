@@ -33,7 +33,12 @@ export function Markdown({
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         /* Keep src: links (citations) instead of stripping them as unsafe. */
-        urlTransform={(url) => (url.startsWith("src:") ? url : url.startsWith("javascript:") ? "" : url)}
+        urlTransform={(url) => {
+          if (url.startsWith("src:")) return url;
+          const lower = url.trim().toLowerCase();
+          if (lower.startsWith("javascript:") || lower.startsWith("data:") || lower.startsWith("vbscript:")) return "";
+          return url;
+        }}
         components={{
           h1: ({ children: c }) => <h1 className="kit-h1">{withArrows(c)}</h1>,
           h2: ({ children: c }) => <h2 className="kit-h2">{withArrows(c)}</h2>,

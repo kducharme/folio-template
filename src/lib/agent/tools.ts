@@ -42,6 +42,8 @@ export type AgentToolContext = {
   inboxDry?: boolean;
   /** Who's asking, for the email subject on the contact card. */
   visitor?: { name: string; company: string | null };
+  /** Hashed caller IP, so composed views share the per-network daily cap. */
+  ipHash?: string | null;
 };
 
 /** What the inbox tools return to the thread: the inbox after the move, so
@@ -313,7 +315,7 @@ export function buildTools(ctx: AgentToolContext) {
       }),
       execute: gated("compose-view", once("compose_view", async ({ slug, request }) => {
         const p = getProject(slug)!;
-        const result = await createView(ctx.visitorId, slug, request);
+        const result = await createView(ctx.visitorId, slug, request, ctx.ipHash ?? null);
         if ("error" in result) return { thread: [], note: result.error } as unknown as ToolResult;
         const href = `${hrefOf(p)}?view=${result.view.id}`;
         return done({

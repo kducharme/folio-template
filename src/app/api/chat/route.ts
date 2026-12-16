@@ -120,6 +120,7 @@ export async function POST(request: Request) {
     fit: hasSubstance(research),
     item: { id: item.id, slug: item.slug },
     visitor: { name: visitor.name, company: invite?.company ?? visitor.company ?? null },
+    ipHash,
   });
 
   let messages: UIMessage[];

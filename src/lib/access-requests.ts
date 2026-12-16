@@ -5,6 +5,7 @@ import { and, count, desc, eq, gt } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import type { AccessRequest } from "@/lib/db/schema";
 import { createLead, type Lead } from "@/lib/leads";
+import { isSafeWebhookUrl } from "@/lib/public-url";
 import type { Research } from "@/lib/research/package";
 
 /* ── Access requests ──────────────────────────────────────────────────────────
@@ -79,13 +80,22 @@ export async function createAccessRequest(input: AccessRequestInput, ipHash: str
 export async function notifyWebhook(request: AccessRequest) {
   const url = process.env.ACCESS_REQUEST_WEBHOOK_URL;
   if (!url) return;
+  if (!(await isSafeWebhookUrl(url))) {
+    console.warn("[access] webhook URL is not a public https address; not called");
+    return;
+  }
   try {
     const res = await fetch(url, {
       method: "POST",
+      redirect: "manual",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ type: "access_requested", request: toJson(request) }),
       signal: AbortSignal.timeout(5000),
     });
+    if (res.status >= 300 && res.status < 400) {
+      console.warn("[access] webhook redirected; not followed");
+      return;
+    }
     if (!res.ok) console.warn(`[access] webhook answered ${res.status}`);
   } catch (err) {
     console.warn("[access] webhook failed", err);

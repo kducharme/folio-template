@@ -63,7 +63,7 @@ Then set in `.env.local` (see `.env.example`):
 | `ANTHROPIC_API_KEY` | Powers the chat agent |
 | `SITE_URL` | Your site URL (for invite links); locally `http://localhost:3100` |
 
-Optional: `DEMO_INVITE_PASSWORD` (demo reviewer account), `OPEN_DEMO=true` (passwordless `/demo` when enabled), `REPORT_API_TOKEN` (API for creating invites from scripts).
+Optional: `DEMO_INVITE_PASSWORD` (demo reviewer account), `OPEN_DEMO=true` (public passwordless `/demo` — see [Security](#security)), `REPORT_API_TOKEN` (API for creating invites from scripts).
 
 ### AI key and admin password
 
@@ -78,7 +78,7 @@ Optional: `DEMO_INVITE_PASSWORD` (demo reviewer account), `OPEN_DEMO=true` (pass
 - **Shared password:** Visitors use `/login` with `PORTFOLIO_PASSWORD`.
 - **Personal links:** `/i/<random-slug>` — addressed to one person; they still enter their unique invite password. Create invites in **`/admin`** or via the machine API (`REPORT_API_TOKEN`). Set **`SITE_URL`** so links use the right domain.
 - **Access requests:** Visitors who land without a session see a request form; you approve in admin or via API.
-- **Demo:** Set `DEMO_INVITE_PASSWORD` and run `npm run seed:demo`, or use **Demo account** in `/admin`. With `OPEN_DEMO=true`, `/demo` offers a passwordless demo path (starter).
+- **Demo:** Set `DEMO_INVITE_PASSWORD` and run `npm run seed:demo`, or use **Demo account** in `/admin`. `OPEN_DEMO` is off unless you set it. With `OPEN_DEMO=true`, `/demo` signs each visit in as its own visitor with no password.
 
 ---
 
@@ -110,6 +110,18 @@ npm run db:migrate      # Neon / explicit migrate
 | `seed:demo` | Ensure demo invite when configured |
 | `db:migrate` | Apply SQL in `drizzle/` |
 | `hash-password` | Hash portfolio/admin passwords |
+
+---
+
+## Security
+
+Before you deploy, and again before you make a fork public:
+
+- Set `SESSION_SECRET`, `CRON_SECRET`, and (if you use the machine API) `REPORT_API_TOKEN` to long random values. If `SESSION_SECRET` is missing outside local `next dev`, cookies are not signed and sign-in fails closed. The passwords `portfolio` and `admin` work only in development.
+- Store `PORTFOLIO_PASSWORD` and `ADMIN_PASSWORD` as `scrypt:` hashes from `npm run hash-password`. `/admin/login` rate-limits guesses the same way `/login` does.
+- Leave `OPEN_DEMO` unset on a site you care about. When it is `true`, anyone who opens `/demo` gets a visitor session: case studies and the chat agent, not `/admin`, not other people's invites, and not the machine API. Chat is capped (defaults: 20 messages an hour and 60 a day per visitor, 150 a day per network, 1,500 a day for the whole site). Those caps are not a billing limit. **Set a spending cap on `ANTHROPIC_API_KEY` in the Anthropic console before you turn `OPEN_DEMO` on.**
+- `ACCESS_REQUEST_WEBHOOK_URL` must be a public `https` URL. Private, link-local, and metadata addresses are not called, and redirects are not followed.
+- `/api/agent/*` answers 401 when `REPORT_API_TOKEN` is unset. `/api/cron/*` answers 401 when `CRON_SECRET` is unset.
 
 ---
 

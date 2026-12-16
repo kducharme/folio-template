@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { bearerMatches } from "@/lib/auth/bearer";
 import { isAdmin } from "@/lib/auth/session";
 import { evalCase, evalModelLabel, runEvalCase } from "@/lib/agent/evals";
 
@@ -9,8 +10,7 @@ import { evalCase, evalModelLabel, runEvalCase } from "@/lib/agent/evals";
 export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
-  const secret = process.env.EVAL_SECRET;
-  const bearer = secret && request.headers.get("authorization") === `Bearer ${secret}`;
+  const bearer = bearerMatches(request.headers.get("authorization"), process.env.EVAL_SECRET);
   if (!bearer && !(await isAdmin())) return new NextResponse("Unauthorized", { status: 401 });
   const parsed = evalCase.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.message }, { status: 400 });
