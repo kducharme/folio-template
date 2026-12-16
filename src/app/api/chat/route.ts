@@ -1,6 +1,7 @@
 import {
   convertToModelMessages,
   createIdGenerator,
+  createUIMessageStream,
   createUIMessageStreamResponse,
   isStepCount,
   smoothStream,
@@ -29,6 +30,7 @@ import { getInvite } from "@/lib/invites";
 import { initializePlanProgress } from "@/lib/plan";
 import { hasSubstance } from "@/lib/research/package";
 import { researchFor } from "@/lib/research/store";
+import { openDemoChatNotice } from "@/lib/open-demo-chat";
 import { requestIpHash } from "@/lib/request-ip";
 import { touch } from "@/lib/visitors";
 import { getDb, schema } from "@/lib/db";
@@ -134,6 +136,25 @@ export async function POST(request: Request) {
   }
 
   const userMessage = messages.at(-1)!;
+  const notice = openDemoChatNotice();
+  if (notice) {
+    const reply: UIMessage = {
+      id: createIdGenerator({ prefix: "msg", size: 16 })(),
+      role: "assistant",
+      parts: [{ type: "text", text: notice }],
+    };
+    await saveMessages(thread.id, [userMessage, reply], viewing?.label ?? null);
+    const stream = createUIMessageStream({
+      execute({ writer }) {
+        writer.write({ type: "start", messageId: reply.id });
+        writer.write({ type: "text-start", id: "notice" });
+        writer.write({ type: "text-delta", id: "notice", delta: notice });
+        writer.write({ type: "text-end", id: "notice" });
+        writer.write({ type: "finish" });
+      },
+    });
+    return createUIMessageStreamResponse({ stream });
+  }
   await saveMessages(thread.id, [userMessage], viewing?.label ?? null);
 
   const [memory, learnings] = await Promise.all([
