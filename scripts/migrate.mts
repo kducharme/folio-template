@@ -5,8 +5,6 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { migrate } from "drizzle-orm/neon-http/migrator";
 
-import { seedSampleInvite } from "./seed-sample-invite.mts";
-
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
 /* A preview build must never migrate (or later read and write) production's
@@ -25,5 +23,4 @@ if (!url) {
 } else {
   await migrate(drizzle({ client: neon(url) }), { migrationsFolder: "./drizzle" });
   console.log("[migrate] Database is up to date.");
-  await seedSampleInvite(url);
 }
