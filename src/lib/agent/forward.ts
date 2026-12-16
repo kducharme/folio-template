@@ -77,14 +77,6 @@ export function chipsFor(step: Step | null): string[] {
   return chips.length >= 2 ? chips : ["Show me a project that fits", "How do you make decisions?"];
 }
 
-/** Drop the hook this repair already added, so a second pass sees the reply
- *  and does not walk to the next step because the hook named this one. */
-export function bodyForOffer(text: string) {
-  const idx = text.search(/(?:^|[.!?]\s+)Want to see how .+ works\?/i);
-  if (idx === -1) return text;
-  return text.slice(0, idx).trim();
-}
-
 /** Replace a passive closer with the step's hook. A menu in the last few
  *  sentences counts, even when a contact line follows it. A specific closer stays. */
 export function steerClosing(text: string, step: Step): string {
@@ -172,19 +164,14 @@ export function steerMessage<T extends { role: string; parts: UIMessage["parts"]
   visitorText = "",
 ): T {
   if (message.role !== "assistant" || steps.length === 0) return message;
-  const assistant = bodyForOffer(
-    message.parts
-      .filter((part): part is { type: "text"; text: string } => part.type === "text")
-      .map((part) => part.text)
-      .join("\n"),
-  );
-  /* The welcome mentions the job title ("Principal Product Designer"), which
-     is also a later step's name. Score a real question against the whole plan.
-     With no question, stay on the current step unless this reply covered it. */
+  /* Score only what the visitor just said. The welcome names the job and
+     often the first step ("citations", "Principal Product Designer"); treating
+     that as progress skipped the step they haven't taken yet. An empty
+     question stays on the current step. A question that names a step offers
+     the one after it. */
   const asked = visitorText.trim();
   const at = Math.min(Math.max(index, 0), steps.length - 1);
-  const openingCovered = signalWords(steps[at]?.title ?? "").some((word) => assistant.toLowerCase().includes(word));
-  const step = offerStep(steps, index, asked || (openingCovered ? (steps[at]?.title ?? "") : ""));
+  const step = offerStep(steps, index, asked);
   if (!step) return message;
   const discussed = steps[asked ? discussedIndex(steps, index, asked) : at] ?? step;
 

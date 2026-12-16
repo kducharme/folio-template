@@ -69,6 +69,22 @@ describe("offerStep", () => {
     assert.equal(offerStep(steps, 0, "OnBoard's AI Assist answers from board books.")?.title, "Citations in AI Assist");
   });
 
+  it("keeps the welcome on the first step even when the opening names it", () => {
+    const steered = steerMessage(
+      message("Northstar's citations show the records behind an answer. What would you like to dive into first?"),
+      steps,
+      0,
+    );
+    const text = steered.parts.find((part) => part.type === "text");
+    const written = text?.type === "text" ? text.text : "";
+    assert.match(written, /Citations in AI Assist/);
+    assert.doesNotMatch(written, /Tasks with human review/);
+    const chip = steered.parts.find((part) => part.type === "tool-suggest_questions");
+    const questions = chip && "input" in chip ? (chip.input as { questions: string[] }).questions : [];
+    assert.match(questions.join(" "), /Citations in AI Assist/);
+    assert.equal(steerMessage(steered, steps, 0), steered);
+  });
+
   it("does not treat the job title in the welcome as the last step", () => {
     const plan = [...steps, { title: "This principal role", goal: "Close on the posting and the email." }];
     const steered = steerMessage(
